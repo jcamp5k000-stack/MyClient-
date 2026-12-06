@@ -13,20 +13,19 @@ jobs:
           java-version: 17
       - name: Find and unzip project
         run: |
-          echo "Files in repo:"
-          ls -la
           ZIP="$(ls *.zip | head -n1)"
-          echo "Using zip: $ZIP"
           unzip -o -q "$ZIP"
-          echo "After unzip:"
-          ls -la
       - name: Build
         run: |
           GRADLEW="$(find . -name gradlew -not -path './.git/*' | head -n1)"
-          echo "Found gradlew at: $GRADLEW"
           cd "$(dirname "$GRADLEW")"
           chmod +x gradlew
-          ./gradlew :app:assembleDebug --stacktrace
+          ./gradlew :app:assembleDebug > "$GITHUB_WORKSPACE/build.log" 2>&1
+      - name: Show errors
+        if: failure()
+        run: |
+          echo "===== ERROR SUMMARY ====="
+          grep -n -E "What went wrong|^e: |error:|Could not|Unresolved|not found|FAILED" -A4 build.log | head -80
       - uses: actions/upload-artifact@v4
         if: always()
         with:
