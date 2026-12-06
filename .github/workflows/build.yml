@@ -11,15 +11,24 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - name: Unzip project
-        run: unzip -q MyClient.zip
-      - name: Build
-        working-directory: MyClient
+      - name: Find and unzip project
         run: |
+          echo "Files in repo:"
+          ls -la
+          ZIP="$(ls *.zip | head -n1)"
+          echo "Using zip: $ZIP"
+          unzip -o -q "$ZIP"
+          echo "After unzip:"
+          ls -la
+      - name: Build
+        run: |
+          GRADLEW="$(find . -name gradlew -not -path './.git/*' | head -n1)"
+          echo "Found gradlew at: $GRADLEW"
+          cd "$(dirname "$GRADLEW")"
           chmod +x gradlew
           ./gradlew :app:assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: MyClient-debug-apk
-          path: MyClient/app/build/outputs/apk/debug/*.apk
+          path: "**/app/build/outputs/apk/debug/*.apk"
