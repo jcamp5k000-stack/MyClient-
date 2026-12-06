@@ -24,10 +24,16 @@ jobs:
       - name: Show errors
         if: failure()
         run: |
-          echo "===== ERROR SUMMARY ====="
-          grep -n -E "What went wrong|^e: |error:|Could not|Unresolved|not found|FAILED" -A4 build.log | head -80
+          ERR="$(grep -n -E 'What went wrong|^e: |error:|Could not|Unresolved|FAILED' -A3 build.log | head -40)"
+          if [ -z "$ERR" ]; then ERR="$(tail -n 40 build.log)"; fi
+          ERR="${ERR//'%'/'%25'}"
+          ERR="${ERR//$'\n'/'%0A'}"
+          ERR="${ERR//$'\r'/'%0D'}"
+          echo "::error title=Gradle error::$ERR"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: MyClient-debug-apk
-          path: "**/app/build/outputs/apk/debug/*.apk"
+          path: |
+            **/app/build/outputs/apk/debug/*.apk
+            build.log
