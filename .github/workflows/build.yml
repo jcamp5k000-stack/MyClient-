@@ -40,3 +40,16 @@ jobs:
           path: |
             **/app/build/outputs/apk/debug/*.apk
             build.log
+      - name: Collect APK
+        if: always()
+        run: |
+          mkdir -p out
+          find . -name '*.apk' -not -path './out/*' | tee out/apk-list.txt
+          find . -name '*.apk' -not -path './out/*' -exec cp {} out/ \;
+          cp build.log out/ || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: MyClient-debug-apk
+          path: out/
+          if-no-files-found: warn
