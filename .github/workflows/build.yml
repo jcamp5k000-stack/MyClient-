@@ -33,13 +33,6 @@ jobs:
           ERR="${ERR//$'\n'/'%0A'}"
           ERR="${ERR//$'\r'/'%0D'}"
           echo "::error title=Gradle error::$ERR"
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: MyClient-debug-apk
-          path: |
-            **/app/build/outputs/apk/debug/*.apk
-            build.log
       - name: Collect APK
         if: always()
         run: |
