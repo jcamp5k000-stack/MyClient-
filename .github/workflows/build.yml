@@ -10,7 +10,7 @@ jobs:
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 21
       - name: Find and unzip project
         run: |
           ZIP="$(ls *.zip | head -n1)"
@@ -19,6 +19,9 @@ jobs:
         run: |
           GRADLEW="$(find . -name gradlew -not -path './.git/*' | head -n1)"
           cd "$(dirname "$GRADLEW")"
+          sed -i 's/jvmToolchain(17)/jvmToolchain(21)/' core/build.gradle.kts app/build.gradle.kts
+          sed -i 's/VERSION_17/VERSION_21/g' app/build.gradle.kts
+          sed -i '/configuration-cache/d' gradle.properties
           chmod +x gradlew
           ./gradlew :app:assembleDebug > "$GITHUB_WORKSPACE/build.log" 2>&1
       - name: Show errors
