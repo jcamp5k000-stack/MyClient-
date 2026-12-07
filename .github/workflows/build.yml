@@ -13,7 +13,9 @@ jobs:
           java-version: 21
       - name: Find and unzip project
         run: |
-          ZIP="$(ls *.zip | head -n1)"
+          echo "::notice title=Zips in repo::$(ls *.zip | tr '\n' ' ')"
+          ZIP="$(ls *.zip | tail -n1)"
+          echo "::notice title=Using zip::$ZIP"
           unzip -o -q "$ZIP"
       - name: Build
         run: |
@@ -22,6 +24,12 @@ jobs:
           sed -i 's/jvmToolchain(17)/jvmToolchain(21)/' core/build.gradle.kts app/build.gradle.kts
           sed -i 's/VERSION_17/VERSION_21/g' app/build.gradle.kts
           sed -i '/configuration-cache/d' gradle.properties
+          F="$(find . -name MainActivity.kt | head -n1)"
+          sed -i -E 's/private val context[[:space:]]*=[[:space:]]*object/private val context: ClientContext = object/' "$F"
+          sed -i -E 's/private val manager[[:space:]]*=[[:space:]]*ModuleManager/private val manager: ModuleManager = ModuleManager/' "$F"
+          sed -i -E 's/private val relay[[:space:]]+by lazy/private val relay: RakRelay by lazy/' "$F"
+          sed -i -E 's/private fun addLog\(message: String\)[[:space:]]*=/private fun addLog(message: String): Unit =/' "$F"
+          echo "::notice title=Patched lines::$(grep -n -E 'private val (context|manager|relay)|fun addLog' "$F" | tr '\n' '|')"
           chmod +x gradlew
           ./gradlew :app:assembleDebug > "$GITHUB_WORKSPACE/build.log" 2>&1
       - name: Show errors
