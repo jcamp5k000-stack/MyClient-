@@ -2,55 +2,35 @@ name: Build APK
 on:
   push:
   workflow_dispatch:
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v5
+        with:
+          fetch-depth: 0
+      - name: Unzip the newest project zip
+        run: |
+          best=""; bt=0
+          for f in *.zip; do
+            t=$(git log -1 --format=%ct -- "$f")
+            if [ "$t" -gt "$bt" ]; then bt=$t; best="$f"; fi
+          done
+          echo "Using: $best"
+          unzip -q "$best" -d src
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
-      - name: Find and unzip project
-        run: |
-          echo "::notice title=Zips in repo::$(ls *.zip | tr '\n' ' ')"
-          ZIP="$(ls *.zip | tail -n1)"
-          echo "::notice title=Using zip::$ZIP"
-          unzip -o -q "$ZIP"
-      - name: Build
-        run: |
-          GRADLEW="$(find . -name gradlew -not -path './.git/*' | head -n1)"
-          cd "$(dirname "$GRADLEW")"
-          sed -i 's/jvmToolchain(17)/jvmToolchain(21)/' core/build.gradle.kts app/build.gradle.kts
-          sed -i 's/VERSION_17/VERSION_21/g' app/build.gradle.kts
-          sed -i '/configuration-cache/d' gradle.properties
-          F="$(find . -name MainActivity.kt | head -n1)"
-          sed -i -E 's/private val context[[:space:]]*=[[:space:]]*object/private val context: ClientContext = object/' "$F"
-          sed -i -E 's/private val manager[[:space:]]*=[[:space:]]*ModuleManager/private val manager: ModuleManager = ModuleManager/' "$F"
-          sed -i -E 's/private val relay[[:space:]]+by lazy/private val relay: RakRelay by lazy/' "$F"
-          sed -i -E 's/private fun addLog\(message: String\)[[:space:]]*=/private fun addLog(message: String): Unit =/' "$F"
-          echo "::notice title=Patched lines::$(grep -n -E 'private val (context|manager|relay)|fun addLog' "$F" | tr '\n' '|')"
-          chmod +x gradlew
-          ./gradlew :app:assembleDebug > "$GITHUB_WORKSPACE/build.log" 2>&1
-      - name: Show errors
-        if: failure()
-        run: |
-          ERR="$(grep -n -E 'What went wrong|^e: |error:|Could not|Unresolved|FAILED' -A3 build.log | head -40)"
-          if [ -z "$ERR" ]; then ERR="$(tail -n 40 build.log)"; fi
-          ERR="${ERR//'%'/'%25'}"
-          ERR="${ERR//$'\n'/'%0A'}"
-          ERR="${ERR//$'\r'/'%0D'}"
-          echo "::error title=Gradle error::$ERR"
-      - name: Collect APK
-        if: always()
-        run: |
-          mkdir -p out
-          find . -name '*.apk' -not -path './out/*' | tee out/apk-list.txt
-          find . -name '*.apk' -not -path './out/*' -exec cp {} out/ \;
-          cp build.log out/ || true
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+      - run: chmod +x gradlew
+        working-directory: src/DonutClient
+      - run: ./gradlew :core:test :app:assembleDebug --stacktrace
+        working-directory: src/DonutClient
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: MyClient-debug-apk
-          path: out/
-          if-no-files-found: warn
+          path: src/DonutClient/app/build/outputs/apk/debug/*.apk
