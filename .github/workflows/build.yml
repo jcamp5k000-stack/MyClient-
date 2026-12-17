@@ -1,4 +1,3 @@
-
 name: Build DonutClient APK
 
 on:
@@ -47,7 +46,7 @@ jobs:
             exit 1
           fi
 
-      - name: Build debug APK
+      - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
       - name: Compile Android APK
