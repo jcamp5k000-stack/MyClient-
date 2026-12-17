@@ -32,10 +32,14 @@ jobs:
 
       - name: Extract Android project
         run: |
-          ZIP_FILE="$(find . -maxdepth 1 -type f -name 'DonutClient_v44*.zip' -print -quit)"
+          ZIP_FILE="$(find . -maxdepth 1 -type f -name 'DonutClient_UI_Only_Fixed.zip' -print -quit)"
 
           if [ -z "$ZIP_FILE" ]; then
-            echo "ERROR: DonutClient ZIP was not found in repository root."
+            ZIP_FILE="$(find . -maxdepth 1 -type f -name 'DonutClient_v44*.zip' -print -quit)"
+          fi
+
+          if [ -z "$ZIP_FILE" ]; then
+            echo "ERROR: DonutClient_UI_Only_Fixed.zip or DonutClient_v44*.zip was not found in repository root."
             exit 1
           fi
 
