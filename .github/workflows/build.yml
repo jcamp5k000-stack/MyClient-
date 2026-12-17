@@ -1,4 +1,6 @@
+
 name: Build APK
+
 on:
   push:
   workflow_dispatch:
@@ -6,30 +8,30 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: src/DonutClient
+
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - name: Unzip the newest project zip
-        run: |
-          best=""; bt=0
-          for f in *.zip; do
-            t=$(git log -1 --format=%ct -- "$f")
-            if [ "$t" -gt "$bt" ]; then bt=$t; best="$f"; fi
-          done
-          echo "Using: $best"
-          unzip -q "$best" -d src
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
+
+      - uses: android-actions/setup-android@v3
+
       - uses: gradle/actions/setup-gradle@v4
-      - run: chmod +x gradlew
-        working-directory: src/DonutClient
-      - run: ./gradlew :core:test :app:assembleDebug --stacktrace
-        working-directory: src/DonutClient
+
+      - name: Build APK
+        run: |
+          chmod +x gradlew
+          ./gradlew :core:test :app:assembleDebug --stacktrace
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: MyClient-debug-apk
+          name: DonutClient-debug-apk
           path: src/DonutClient/app/build/outputs/apk/debug/*.apk
