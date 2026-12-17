@@ -5,9 +5,11 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build:
-    name: Build Android APK
     runs-on: ubuntu-latest
 
     steps:
@@ -22,40 +24,41 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
-        with:
-          packages: platform-tools
 
-      - name: Verify project directory
+      - name: Install Android SDK packages
         run: |
-          echo "Checking project files..."
-          find . -name settings.gradle.kts -o -name settings.gradle
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"
 
-      - name: Locate Gradle project
-        id: project
+      - name: Extract Android project
         run: |
-          if [ -f "src/DonutClient/gradlew" ]; then
-            echo "dir=src/DonutClient" >> "$GITHUB_OUTPUT"
-          elif [ -f "DonutClient/gradlew" ]; then
-            echo "dir=DonutClient" >> "$GITHUB_OUTPUT"
-          elif [ -f "gradlew" ]; then
-            echo "dir=." >> "$GITHUB_OUTPUT"
-          else
-            echo "ERROR: Could not find gradlew"
+          ZIP_FILE="$(find . -maxdepth 1 -type f -name 'DonutClient_v44*.zip' -print -quit)"
+
+          if [ -z "$ZIP_FILE" ]; then
+            echo "ERROR: DonutClient ZIP was not found in repository root."
             exit 1
           fi
 
-      - name: Build APK
-        working-directory: ${{ steps.project.outputs.dir }}
+          mkdir -p extracted
+          unzip -q "$ZIP_FILE" -d extracted
+
+          if [ ! -f extracted/DonutClient/settings.gradle.kts ]; then
+            echo "ERROR: Android Gradle project not found inside ZIP."
+            find extracted -maxdepth 4 -type f
+            exit 1
+          fi
+
+      - name: Build debug APK
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Compile Android APK
+        working-directory: extracted/DonutClient
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --stacktrace
+          ./gradlew --no-daemon :app:assembleDebug --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
-        if: success()
         with:
-          name: DonutClient-debug-APK
-          path: |
-            **/build/outputs/apk/debug/*.apk
+          name: DonutClient-debug-apk
+          path: extracted/DonutClient/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
-          retention-days: 7
