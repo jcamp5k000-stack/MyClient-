@@ -1,0 +1,60 @@
+package dev.myclient.app
+
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.media.session.MediaController
+import android.media.session.MediaSessionManager
+import android.provider.Settings
+import android.service.notification.NotificationListenerService
+import android.service.notification.StatusBarNotification
+
+/** Grants Donut Client access to active media sessions so the Binds tab can control Spotify. */
+class SpotifyNotificationListener : NotificationListenerService() {
+    override fun onNotificationPosted(sbn: StatusBarNotification?) = Unit
+    override fun onNotificationRemoved(sbn: StatusBarNotification?) = Unit
+}
+
+object SpotifyControls {
+    private const val SPOTIFY_PACKAGE = "com.spotify.music"
+
+    private fun listener(context: Context) = ComponentName(context, SpotifyNotificationListener::class.java)
+
+    fun hasAccess(context: Context): Boolean = runCatching {
+        val enabled = Settings.Secure.getString(context.contentResolver, "enabled_notification_listeners") ?: return false
+        enabled.split(':').any { ComponentName.unflattenFromString(it) == listener(context) }
+    }.getOrDefault(false)
+
+    fun openAccessSettings(context: Context) {
+        runCatching {
+            context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }
+    }
+
+    fun activeController(context: Context): MediaController? {
+        if (!hasAccess(context)) return null
+        return runCatching {
+            val manager = context.getSystemService(Context.MEDIA_SESSION_SERVICE) as MediaSessionManager
+            manager.getActiveSessions(listener(context)).firstOrNull { it.packageName == SPOTIFY_PACKAGE }
+        }.getOrNull()
+    }
+
+    fun trackText(context: Context): String {
+        if (!hasAccess(context)) return "Allow notification access to connect Spotify."
+        val controller = activeController(context) ?: return "Open Spotify and start playing music."
+        val metadata = controller.metadata
+        val title = metadata?.getString(android.media.MediaMetadata.METADATA_KEY_TITLE).orEmpty()
+        val artist = metadata?.getString(android.media.MediaMetadata.METADATA_KEY_ARTIST).orEmpty()
+        return listOf(title.ifBlank { "Spotify" }, artist).filter { it.isNotBlank() }.joinToString(" — ")
+    }
+
+    fun isPlaying(context: Context): Boolean = activeController(context)?.playbackState?.state == android.media.session.PlaybackState.STATE_PLAYING
+
+    fun previous(context: Context) { activeController(context)?.transportControls?.skipToPrevious() }
+    fun toggle(context: Context) {
+        val controller = activeController(context) ?: return
+        if (controller.playbackState?.state == android.media.session.PlaybackState.STATE_PLAYING) controller.transportControls.pause()
+        else controller.transportControls.play()
+    }
+    fun next(context: Context) { activeController(context)?.transportControls?.skipToNext() }
+}
