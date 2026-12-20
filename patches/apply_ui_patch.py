@@ -97,6 +97,6 @@ st = storage.read_text()
 old = 'class StorageFinder : Module("StorageESP", Category.STORAGE), EspSource {'
 if old not in st:
     raise SystemExit("StorageESP category declaration not found; refusing to move the wrong module.")
-st = st.replace(old, 'class StorageFinder : Module("StorageESP", Category.RENDER), EspSource', 1)
+st = st.replace(old, 'class StorageFinder : Module("StorageESP", Category.RENDER), EspSource {', 1)
 storage.write_text(st)
 print("Applied: standalone Spotify page, album-art display, and StorageESP moved into Visuals.")
