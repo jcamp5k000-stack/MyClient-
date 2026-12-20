@@ -3,13 +3,15 @@ package dev.myclient.app
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.media.MediaMetadata
 import android.media.session.MediaController
 import android.media.session.MediaSessionManager
 import android.provider.Settings
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 
-/** Grants Donut Client access to active media sessions so the Binds tab can control Spotify. */
+/** Grants Donut Client access to active media sessions so the Spotify page can control playback. */
 class SpotifyNotificationListener : NotificationListenerService() {
     override fun onNotificationPosted(sbn: StatusBarNotification?) = Unit
     override fun onNotificationRemoved(sbn: StatusBarNotification?) = Unit
@@ -43,12 +45,22 @@ object SpotifyControls {
         if (!hasAccess(context)) return "Allow notification access to connect Spotify."
         val controller = activeController(context) ?: return "Open Spotify and start playing music."
         val metadata = controller.metadata
-        val title = metadata?.getString(android.media.MediaMetadata.METADATA_KEY_TITLE).orEmpty()
-        val artist = metadata?.getString(android.media.MediaMetadata.METADATA_KEY_ARTIST).orEmpty()
+        val title = metadata?.getString(MediaMetadata.METADATA_KEY_TITLE).orEmpty()
+        val artist = metadata?.getString(MediaMetadata.METADATA_KEY_ARTIST).orEmpty()
         return listOf(title.ifBlank { "Spotify" }, artist).filter { it.isNotBlank() }.joinToString(" — ")
     }
 
-    fun isPlaying(context: Context): Boolean = activeController(context)?.playbackState?.state == android.media.session.PlaybackState.STATE_PLAYING
+    /** Returns the current Spotify album artwork when the media session supplies it. */
+    fun albumArt(context: Context): Bitmap? {
+        val metadata = activeController(context)?.metadata ?: return null
+        return runCatching {
+            metadata.getBitmap(MediaMetadata.METADATA_KEY_ART)
+                ?: metadata.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
+        }.getOrNull()
+    }
+
+    fun isPlaying(context: Context): Boolean =
+        activeController(context)?.playbackState?.state == android.media.session.PlaybackState.STATE_PLAYING
 
     fun previous(context: Context) { activeController(context)?.transportControls?.skipToPrevious() }
     fun toggle(context: Context) {
