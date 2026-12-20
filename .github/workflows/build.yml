@@ -45,6 +45,10 @@ jobs:
           cp patches/SpotifyControls.kt extracted/DonutClient/app/src/main/kotlin/dev/myclient/app/SpotifyControls.kt
           python3 patches/apply_spotify_patch.py extracted/DonutClient
 
+      - name: Fix Freecam instant camera zoom
+        run: |
+          python3 patches/apply_freecam_patch.py extracted/DonutClient
+
       - name: Build debug APK
         working-directory: extracted/DonutClient
         run: |
@@ -55,13 +59,13 @@ jobs:
         if: success()
         run: |
           cd extracted
-          zip -qr ../DonutClient_v54_Spotify_patched.zip DonutClient
+          zip -qr ../DonutClient_v54_Spotify_Freecam_patched.zip DonutClient
 
       - name: Upload APK and patched source
         uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: DonutClient-Spotify-build
+          name: DonutClient-Spotify-Freecam-build
           path: |
             extracted/DonutClient/app/build/outputs/apk/debug/*.apk
-            DonutClient_v54_Spotify_patched.zip
+            DonutClient_v54_Spotify_Freecam_patched.zip
