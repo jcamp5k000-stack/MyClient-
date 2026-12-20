@@ -38,14 +38,17 @@ jobs:
             exit 1
           fi
 
-
-      - name: Apply Spotify controls to the client source
+      - name: Apply Spotify media session support
         run: |
           mkdir -p extracted/DonutClient/app/src/main/kotlin/dev/myclient/app
           cp patches/SpotifyControls.kt extracted/DonutClient/app/src/main/kotlin/dev/myclient/app/SpotifyControls.kt
           python3 patches/apply_spotify_patch.py extracted/DonutClient
 
-      - name: Fix Freecam instant camera zoom
+      - name: Add standalone Spotify page and move StorageESP to Visuals
+        run: |
+          python3 patches/apply_ui_patch.py extracted/DonutClient
+
+      - name: Apply Freecam camera patch
         run: |
           python3 patches/apply_freecam_patch.py extracted/DonutClient
 
@@ -55,17 +58,17 @@ jobs:
           chmod +x gradlew
           ./gradlew :app:assembleDebug --stacktrace
 
-      - name: Package patched source
+      - name: Package patched source ZIP
         if: success()
         run: |
           cd extracted
-          zip -qr ../DonutClient_v54_Spotify_Freecam_patched.zip DonutClient
+          zip -qr ../DonutClient_v54_Spotify_Visuals_Freecam_patched.zip DonutClient -x "DonutClient/.gradle/*" "DonutClient/app/build/*" "DonutClient/core/build/*"
 
       - name: Upload APK and patched source
         uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: DonutClient-Spotify-Freecam-build
+          name: DonutClient-Spotify-Visuals-Freecam-build
           path: |
             extracted/DonutClient/app/build/outputs/apk/debug/*.apk
-            DonutClient_v54_Spotify_Freecam_patched.zip
+            DonutClient_v54_Spotify_Visuals_Freecam_patched.zip
