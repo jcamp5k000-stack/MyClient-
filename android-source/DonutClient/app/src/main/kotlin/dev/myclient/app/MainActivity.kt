@@ -50,6 +50,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         UiTheme.init(this)
+        applyScreenPrivacy()
         Host.init(this)
         Online.start(this)
         if (Host.account == null) {
@@ -63,6 +64,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        applyScreenPrivacy()
         backupRev++
         // storage access may have just been granted: restore from / mirror to /sdcard/jcamptyz
         if (ConfigStore.hasAccess(this)) ConfigStore.schedule(this)
@@ -71,6 +73,14 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         super.onStop()
         Host.save()
+    }
+
+    private fun applyScreenPrivacy() {
+        if (UiTheme.hideScreenSharing) {
+            window.setFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE, android.view.WindowManager.LayoutParams.FLAG_SECURE)
+        } else {
+            window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+        }
     }
 
     private fun startOverlay() {
@@ -274,7 +284,10 @@ class MainActivity : ComponentActivity() {
                         item { Text("Log", style = MaterialTheme.typography.titleMedium) }
                         items(Host.logLines) { Text(it, style = MaterialTheme.typography.bodySmall, color = dim) }
                     }
-                    1 -> item { CustomizeCard() }
+                    1 -> {
+                        item { PrivacyCard() }
+                        item { CustomizeCard() }
+                    }
                     2 -> {
                         item { ConfigsCard() }
                         item { BackupCard() }
@@ -329,6 +342,28 @@ class MainActivity : ComponentActivity() {
                         }
                     }) { Text("Allow background") }
                 }
+            }
+        }
+    }
+
+    @Composable
+    private fun PrivacyCard() {
+        var enabled by remember { mutableStateOf(UiTheme.hideScreenSharing) }
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), colors = cardColors()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Privacy", style = MaterialTheme.typography.titleSmall)
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Hide app in screen captures", fontWeight = FontWeight.SemiBold)
+                        Text("Blocks screenshots and many screen-recording or casting methods while this app is visible.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Switch(checked = enabled, onCheckedChange = {
+                        enabled = it
+                        UiTheme.hideScreenSharing = it
+                        applyScreenPrivacy()
+                    })
+                }
+                Text("Android's secure-window setting cannot guarantee hiding the app in every screen-sharing method or external camera recording.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
