@@ -178,6 +178,7 @@ object UiTheme {
     var bubbleColor by IntPref("bubble", 0xFF7CC8FF.toInt())
     var snowColor by IntPref("snowColor", 0xFFFFFFFF.toInt())
     var preset by StrPref("preset", "Purple")
+    var hideScreenSharing by BoolPref("hideScreenSharing", false)
 
     // ---- floating menu ----
     // ---- GUI RGB (animated rainbow accent on the round button, menu title and menu outline) ----
