@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Get a jcamptyz key</title>
+<style>
+:root{--bg:#fbf6f4;--panel:#ffffff;--ink:#2a1f2d;--dim:#6f6270;--line:#e6d9dc;--accent:#c2306b;--on:#ffffff}
+@media (prefers-color-scheme:dark){:root{--bg:#1c1420;--panel:#271c2c;--ink:#f3e9f1;--dim:#a898a9;--line:#3a2c40;--accent:#ff5c9d;--on:#2a0f1c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Georgia,"Times New Roman",serif;padding:max(24px,env(safe-area-inset-top)) 20px max(32px,env(safe-area-inset-bottom))}
+main{max-width:30rem;margin:0 auto}
+h1{font-size:2rem;line-height:1.15;margin:12px 0 6px;letter-spacing:-.01em}
+p{margin:0 0 14px;color:var(--dim)}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin:20px 0}
+label{display:block;font:600 .85rem system-ui,sans-serif;margin-bottom:6px}
+input{width:100%;font:1.1rem ui-monospace,Menlo,monospace;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+button,a.btn{display:block;width:100%;text-align:center;text-decoration:none;font:600 1rem system-ui,sans-serif;padding:13px;border-radius:10px;border:1px solid var(--accent);margin-top:10px;cursor:pointer}
+button.main{background:var(--accent);color:var(--on)}
+button.alt,a.btn{background:transparent;color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+ol{padding-left:1.2rem;margin:0;color:var(--dim)}li{margin-bottom:8px}
+#note{min-height:1.4em;font:.9rem system-ui,sans-serif;color:var(--accent);margin:8px 0 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Get your jcamptyz key</h1>
+<p>Keys are tied to your phone. Send your device ID and you will get a key that works on it.</p>
+
+<div class="box">
+  <label for="dev">Your device ID</label>
+  <input id="dev" placeholder="Paste it from the app" autocomplete="off" spellcheck="false">
+  <button class="main" id="copy">Copy my key request</button>
+  <a class="btn" id="contact" href="#" rel="noopener">Send it to me</a>
+  <div id="note" role="status"></div>
+</div>
+
+<ol>
+  <li>Open the app. The device ID is at the bottom of the key screen.</li>
+  <li>Tap <b>Get a key</b>. This page fills the ID in for you.</li>
+  <li>Copy the request and send it. Paste the key you get back into the app.</li>
+</ol>
+</main>
+<script>
+// ---- EDIT THIS: where people should send their request (Discord invite, Telegram link, mailto:you@example.com ...)
+var CONTACT_URL = "https://discord.gg/YOUR-INVITE";
+
+var dev = document.getElementById("dev"), note = document.getElementById("note");
+var fromApp = new URLSearchParams(location.search).get("device");
+if (fromApp) dev.value = fromApp.replace(/[^0-9a-zA-Z]/g, "").slice(0, 32);
+document.getElementById("contact").href = CONTACT_URL;
+
+function request(){ return "Key request for jcamptyz. Device ID: " + dev.value.trim(); }
+document.getElementById("copy").onclick = function(){
+  if (!dev.value.trim()) { note.textContent = "Enter your device ID first."; dev.focus(); return; }
+  var done = function(){ note.textContent = "Copied. Now send it using the button below."; };
+  if (navigator.clipboard) navigator.clipboard.writeText(request()).then(done, function(){ dev.select(); note.textContent = "Copy not allowed here. Select and copy the ID manually."; });
+  else { dev.select(); note.textContent = "Select and copy the ID manually."; }
+};
+</script>
+</body>
+</html>
