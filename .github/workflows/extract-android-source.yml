@@ -1,0 +1,53 @@
+name: Extract Android source for review
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source-review branch
+        uses: actions/checkout@v4
+        with:
+          ref: source-review
+          fetch-depth: 0
+
+      - name: Extract Android project safely
+        shell: bash
+        run: |
+          set -euo pipefail
+          ZIP_FILE="$(find . -maxdepth 1 -type f -name '*.zip' -printf '%f\n' | sort -V | tail -n 1)"
+          if [ -z "$ZIP_FILE" ]; then
+            echo "::error::No ZIP archive found in the repository root."
+            exit 1
+          fi
+          echo "Archive: $ZIP_FILE"
+          mkdir -p android-source
+          unzip -q "$ZIP_FILE" -d android-source
+          if [ ! -f android-source/DonutClient/settings.gradle.kts ]; then
+            echo "::error::Expected DonutClient/settings.gradle.kts was not found."
+            find android-source -maxdepth 4 -type f | head -60
+            exit 1
+          fi
+          find android-source -type d \( -name .gradle -o -name .idea -o -name build -o -name .git \) -prune -exec rm -rf {} +
+          find android-source -type f \( -name local.properties -o -name '*.jks' -o -name '*.keystore' -o -name '*.apk' \) -delete
+          echo "Extracted project overview:"
+          find android-source/DonutClient -maxdepth 3 -type f | sort | head -100
+
+      - name: Commit extracted source to review branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add android-source
+          if git diff --cached --quiet; then
+            echo "No source changes to commit."
+          else
+            git commit -m "Extract Android source for UI review"
+            git push origin HEAD:source-review
+          fi
