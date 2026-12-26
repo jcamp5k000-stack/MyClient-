@@ -51,13 +51,13 @@ object UiTheme {
     /** v73: clean graphite + one blue accent, no effects. Applied once; any preset can still be picked in STYLE. */
     private fun applyProOnce() {
         if ((prefs?.getInt("uiVer", 0) ?: 0) >= 18) return
-        applyPreset("Ware")
+        applyPreset("Nebula")
         meteorGui = false; wareGui = true; columns = false; autoFit = true
-        corner = 12; panelOpacity = 100; outlineW = 1; accentLine = false
-        colors(0xFF4C8DFFL, 0xFF101216L, 0xFF191C22L, 0xFFF2F4F8L, 0xFF9AA1ADL)
+        corner = 18; panelOpacity = 98; outlineW = 1; accentLine = true
+        colors(0xFF9B72FFL, 0xFF090B16L, 0xFF17172AL, 0xFFF5F3FFL, 0xFFA9A4C4L)
         snowPanel = false; snowScreen = false; snowApp = false; lights = false; lightsScreen = false
         sprinkles = false; shimmer = false; goldMode = false
-        prefs?.edit()?.putInt("uiVer", 18)?.apply()
+        prefs?.edit()?.putInt("uiVer", 19)?.apply()
     }
 
     /** v70: use the Blade preset as the default CSGO-cheat-style GUI without overwriting later user choices. */
@@ -350,7 +350,7 @@ object UiTheme {
 
     // ---- presets ----
     val presetNames = listOf(
-        "Slate", "Nova", "Anubis", "Krypton", "Purple", "Christmas", "Winter Wonderland", "Santa", "Grinch", "Ice", "Aurora", "Midnight", "Candy", "Gold", "Royal Gold",
+        "Nebula", "Slate", "Nova", "Anubis", "Krypton", "Purple", "Christmas", "Winter Wonderland", "Santa", "Grinch", "Ice", "Aurora", "Midnight", "Candy", "Gold", "Royal Gold",
         "Meteor", "Blade", "Matrix", "Blood", "Ocean", "Sunset", "Sakura", "Cyber", "Mint", "Lava", "Mono", "Halloween", "Neon Night", "Donut Glaze"
     )
 
@@ -366,6 +366,10 @@ object UiTheme {
         particleStyle = 0; bubbleIcon = 0
         guiModel = 0; toggleStyle = 0        // v4.2: a preset also picks its own GUI model
         when (name) {
+            "Nebula" -> {
+                colors(0xFF9B72FF, 0xFF090B16, 0xFF17172A, 0xFFF5F3FF, 0xFFA9A4C4)
+                guiModel = 2; toggleStyle = 2; shimmer = true
+            }
             "Ware" -> colors(0xFF7CC8FF, 0xFF0D1218, 0xFF16202B, 0xFFFFFFFF, 0xFF8FA6BA)      // light blue on a dark base
             "Christmas" -> {
                 // pine green, holly red, a little gold: glass cards, pill switches, snow + garland + baubles
