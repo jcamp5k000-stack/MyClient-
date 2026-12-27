@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080914">
+<title>Get an Onyx Key</title>
+<style>
+:root{color-scheme:dark;--bg:#080914;--panel:#12162a;--line:#343052;--purple:#a78bfa;--cyan:#67e8f9;--muted:#aab1c5}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 80% 0%,#7046c933,transparent 35%),radial-gradient(ellipse at 10% 70%,#155e7538,transparent 35%),var(--bg);color:#f7f7fb;font:16px/1.6 system-ui,Arial;display:grid;place-items:center;padding:22px}
+main{width:min(520px,100%)}a{color:var(--cyan);text-decoration:none}.brand{font-weight:950;letter-spacing:.12em;text-align:center;margin-bottom:24px}.brand span{color:var(--purple)}
+.panel{background:linear-gradient(145deg,#171c32,#101423);border:1px solid var(--line);border-radius:20px;padding:26px;box-shadow:0 25px 90px #0008}
+h1{font-size:2rem;line-height:1.1;margin:5px 0 10px}.muted{color:var(--muted)}label{display:block;font-weight:750;margin:22px 0 7px}
+input{width:100%;padding:14px;border:1px solid var(--line);border-radius:11px;background:#090d19;color:#fff;font:inherit}
+button{border:0;border-radius:11px;padding:13px 17px;background:linear-gradient(100deg,var(--purple),var(--cyan));color:#090914;font-weight:900;font:inherit;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}.primary{width:100%;margin-top:15px}
+.status{margin-top:17px;padding:13px;border:1px solid #a78bfa55;background:#a78bfa12;border-radius:11px;min-height:48px;color:#ddd6fe;overflow-wrap:anywhere}
+.key{font-size:1.15rem;font-weight:900;letter-spacing:.04em;word-break:break-all;padding:15px;background:#080b16;border:1px dashed #67e8f9aa;border-radius:10px;margin:14px 0}
+.row{display:flex;gap:10px;align-items:center}.row button{flex:1}.hidden{display:none}
+.note{font-size:.85rem;color:var(--muted);margin-top:17px}.steps{display:flex;gap:7px;margin:20px 0}.steps span{flex:1;height:4px;border-radius:9px;background:#343052}.steps span.on{background:linear-gradient(90deg,var(--purple),var(--cyan))}
+@media(max-width:420px){.panel{padding:20px}h1{font-size:1.7rem}}
+
+/* Nebula Client visual system — keeps the original page structure and workflows. */
+:root{color-scheme:dark;--bg:#070711;--panel:#101020;--panel2:#19182d;--line:#30294b;--purple:#9b72ff;--blue:#54b9ff;--accent:#9b72ff;--cyan:#54b9ff;--pink:#9b72ff;--gold:#b9a4ff;--white:#f7f5ff;--text:#f7f5ff;--muted:#a19bb9;--good:#83e5c1;--danger:#ff718d}
+html{scroll-behavior:smooth}body{background:radial-gradient(ellipse at 12% 0%,#39256f55 0,transparent 42%),radial-gradient(ellipse at 100% 24%,#102e5550 0,transparent 38%),radial-gradient(ellipse at 50% 100%,#21133d55 0,transparent 42%),#070711;color:#f7f5ff}
+header{background:#090914e8;border-bottom:1px solid #ffffff16;backdrop-filter:blur(18px)}
+.panel,.card,.metric,.step,.pack,.chip,.device{background:linear-gradient(145deg,#1b1930ee,#101322f2);border-color:#383052;box-shadow:0 18px 55px #0006,0 0 32px #805cff12}
+.btn,.primary,.btn.primary,button.primary{background:linear-gradient(105deg,#9b72ff,#54b9ff);border:0;color:#080817;box-shadow:0 9px 28px #825cff35}
+.btn.secondary,.secondary{background:#1a1a30;color:#e9e4ff;border:1px solid #393052;box-shadow:none}
+.btn.danger,.danger{background:#3a1b31;color:#ffe3ed;border:1px solid #87405f;box-shadow:none}
+input,select,textarea,.field,.search{background:#0b0b18!important;color:#f7f5ff!important;border:1px solid #393052!important}
+input:focus,select:focus,textarea:focus,.field:focus,.search:focus{border-color:#9b72ff!important;box-shadow:0 0 0 3px #9b72ff22!important;outline:none}
+.eyebrow,.num,th{color:#bba6ff!important}.brand em,.brand b,.brand span{color:#a78bfa}.pill,.tag{border-color:#5b478b;background:#9b72ff1c;color:#d9cbff}
+.card:hover,.module:hover{border-color:#9b72ff88;box-shadow:0 18px 45px #0008,0 0 28px #9b72ff17}
+.table-wrap{border:1px solid #393052;border-radius:14px;overflow-x:auto}th{background:#17152a!important}td,th{border-bottom-color:#ffffff12!important}tbody tr:hover{background:#9b72ff0b}
+.notice,.callout{border-color:#9b72ff55;background:#9b72ff12;color:#e5ddff}
+footer{border-color:#30294b;color:#a19bb9}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<div class="brand">◈ ONYX <span>CLIENT</span></div>
+<section class="panel">
+<div class="muted" style="font-size:.78rem;font-weight:850;letter-spacing:.14em">REWARDED ACCESS</div>
+<h1>Get your Onyx key</h1>
+<p class="muted">Enter the device ID shown by Onyx Client. Complete the LootLabs task to receive a key linked to this device.</p>
+<div class="steps"><span class="on" id="step1"></span><span id="step2"></span><span id="step3"></span></div>
+<form id="startForm">
+<label for="deviceId">Minecraft device ID</label>
+<input id="deviceId" name="deviceId" minlength="4" maxlength="256" autocomplete="off" required placeholder="Enter your device ID">
+<button class="primary" id="startButton" type="submit">Continue to LootLabs</button>
+</form>
+<div id="status" class="status" role="status" aria-live="polite">Your device ID is hashed before it is stored. The raw ID is not saved in our database.</div>
+<div id="keyArea" class="hidden">
+<p><b>Your Onyx key</b></p><div class="key" id="issuedKey"></div>
+<div class="row"><button id="copyButton" type="button">Copy key</button><button id="doneButton" type="button">Done</button></div>
+</div>
+<div class="note">Keys are valid for 24 hours and are assigned to the device ID entered above. Need help? Return to the <a href="./">Onyx website</a>.</div>
+</section>
+</main>
+<script>
+const SUPABASE_URL="https://gtdcdomoewlcguadlboi.supabase.co";
+const SUPABASE_KEY="sb_publishable_13sSJvdMgv4Dx4BIb9o7ew_i5iuSE0T";
+const FUNCTION_URL=SUPABASE_URL+"/functions/v1/lootlabs-reward";
+const LOOTLABS_LINK="https://lootdest.org/s?hivM6gpL";
+const $=id=>document.getElementById(id);
+const statusEl=$("status");
+function status(message){statusEl.textContent=message}
+function stage(n){["step1","step2","step3"].forEach((id,i)=>$(id).classList.toggle("on",i<n))}
+async function api(body){
+ const response=await fetch(FUNCTION_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY},body:JSON.stringify(body)});
+ const data=await response.json().catch(()=>({error:"The server returned an unreadable response."}));
+ if(!response.ok)throw new Error(data.error||"Request failed ("+response.status+")");
+ return data;
+}
+$("startForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const deviceId=$("deviceId").value.trim();
+ if(deviceId.length<4){status("Enter the device ID shown in Onyx Client.");return}
+ $("startButton").disabled=true;status("Preparing your secure LootLabs session…");
+ try{
+  const data=await api({action:"start",device_id:deviceId});
+  sessionStorage.setItem("onyx_reward_click_id",data.click_id);
+  sessionStorage.setItem("onyx_reward_started_at",String(Date.now()));
+  stage(2);status("Your session is ready. Opening LootLabs now…");
+  const destination=LOOTLABS_LINK+"&puid="+encodeURIComponent(data.click_id);
+  window.location.assign(destination);
+ }catch(err){status(err.message);$("startButton").disabled=false}
+});
+let polling=false,attempts=0;
+async function checkReward(){
+ if(polling)return;polling=true;
+ const clickId=sessionStorage.getItem("onyx_reward_click_id");
+ const started=Number(sessionStorage.getItem("onyx_reward_started_at")||0);
+ if(!clickId){status("Enter your device ID above to begin the key process.");polling=false;return}
+ if(started&&Date.now()-started>30*60*1000){status("This reward session expired. Start again to get a fresh LootLabs link.");sessionStorage.removeItem("onyx_reward_click_id");sessionStorage.removeItem("onyx_reward_started_at");$("startButton").disabled=false;polling=false;return}
+ stage(3);status("Checking LootLabs completion… If you just finished the task, this can take a few seconds.");
+ try{
+  const data=await api({action:"claim",click_id:clickId});
+  if(data.key){
+   sessionStorage.removeItem("onyx_reward_click_id");sessionStorage.removeItem("onyx_reward_started_at");
+   $("startForm").classList.add("hidden");$("issuedKey").textContent=data.key;$("keyArea").classList.remove("hidden");
+   status("LootLabs completion verified. Your key is ready.");stage(3);
+  }else{status("Waiting for LootLabs to confirm your completed task…");}
+ }catch(err){status(err.message)}
+ polling=false;
+}
+$("copyButton").onclick=async()=>{const key=$("issuedKey").textContent;try{await navigator.clipboard.writeText(key);status("Key copied. Paste it into Onyx Client.")}catch{status("Select and copy the key above, then paste it into Onyx Client.")}};
+$("doneButton").onclick=()=>{location.href="./"};
+if(sessionStorage.getItem("onyx_reward_click_id")){
+ checkReward();const timer=setInterval(()=>{if(!$("keyArea").classList.contains("hidden")){clearInterval(timer);return}attempts++;if(attempts>200){clearInterval(timer);status("Still waiting. Tap the page refresh button or use Check again after LootLabs finishes.");return}checkReward()},4000);
+}
+</script>
+</body>
+</html>
