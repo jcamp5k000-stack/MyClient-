@@ -21,18 +21,46 @@ input:focus,select:focus,textarea:focus,.field:focus,.search:focus{border-color:
 .notice,.callout{border-color:#9b72ff55;background:#9b72ff12;color:#e5ddff}
 footer{border-color:#30294b;color:#a19bb9}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+/* Refined Nebula admin console polish */
+:root{--radius:18px}
+body{letter-spacing:.005em}
+.wrap{width:min(1160px,92%)}
+.top{min-height:74px}
+.brand{font-size:1.02rem}
+main{padding-top:42px}
+.heading{margin-bottom:26px}
+.heading h1{letter-spacing:-.045em}
+.panel{border-radius:20px;padding:24px}
+.section{margin:22px 0}
+.section-head{margin-bottom:17px}
+.metric{min-height:116px;transition:transform .18s ease,border-color .18s ease}
+.metric:hover{transform:translateY(-2px);border-color:#9b72ff77}
+.metric strong{letter-spacing:-.055em}
+.btn{transition:filter .18s ease,transform .18s ease}
+.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.btn:disabled{opacity:.55;cursor:wait;transform:none}
+.field,.search{border-radius:12px!important}
+label{font-weight:750}
+.sub{font-size:.82rem;color:var(--muted);margin-top:5px}
+.table-wrap{box-shadow:inset 0 1px #ffffff08}
+th{letter-spacing:.1em;padding-top:14px;padding-bottom:14px}
+td{padding-top:13px;padding-bottom:13px}
+.message{font-size:.88rem}
+.notice{line-height:1.7}
+@media(max-width:700px){main{padding-top:26px}.panel{padding:18px}.metric{min-height:100px}}
 </style></head><body>
 <header><div class="wrap top"><div class="brand">◈ ONYX <b>ADMIN</b></div><a href="./">← Back to website</a></div></header>
 <main class="wrap">
 <section id="login" class="panel login"><div class="eyebrow">RESTRICTED ADMIN ACCESS</div><h1>Enter admin key</h1><p class="muted">Use an admin key issued by the owner. Owner keys do not work here.</p><form id="loginForm"><label>Admin key<input class="field" id="adminKeyInput" type="password" autocomplete="off" placeholder="ONYX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" required></label><button class="btn" type="submit">Unlock Admin Console</button></form><p id="loginMessage" class="message"></p></section>
 <section id="dashboard" class="hidden">
 <div class="heading"><div><div class="eyebrow">ONYX CONTROL CENTER</div><h1>Admin dashboard</h1><div class="muted" id="signedIn"></div><span class="pill" id="roleLabel">ADMIN</span></div><div class="right"><button class="btn secondary" id="refresh">↻ Refresh</button> <button class="btn danger" id="logout">Sign out</button></div></div>
-<div class="notice">This console can create and revoke rewarded access keys. Owner keys are excluded by the server and cannot be viewed, created, or changed here.</div>
+<div class="notice"><strong>Nebula access management</strong><br>Admins can create and revoke standard access keys. Set duration to <strong>0</strong> for lifetime access, or enter a number of days for a temporary key. Owner keys remain protected.</div>
 <div class="grid"><div class="metric"><small>Registered devices</small><strong id="devices">—</strong></div><div class="metric"><small>Active rewarded keys</small><strong id="active">—</strong></div><div class="metric"><small>Expired rewarded keys</small><strong id="expired">—</strong></div><div class="metric"><small>Revoked rewarded keys</small><strong id="revoked">—</strong></div></div>
 <div class="panel section">
- <div class="section-head"><div><h2>Create rewarded key</h2><div class="sub">Create customer keys. Admins can manage rewarded keys only.</div></div></div>
+ <div class="section-head"><div><div class="eyebrow">KEY GENERATION</div><h2>Create access key</h2><div class="sub">Create a standard customer key with an optional device lock.</div></div></div>
  <form id="createKeyForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;align-items:end">
-  <label>Duration (days)<input class="field" id="keyDuration" type="number" min="1" max="3650" step="1" value="30" required></label>
+  <label>Duration (days)<input class="field" id="keyDuration" type="number" min="0" max="3650" step="1" value="0" inputmode="numeric" required><div class="sub">0 = lifetime · 1 or more = number of days</div></label>
   <label>Device ID (optional)<input class="field" id="keyDeviceId" type="text" placeholder="Leave blank for any device"></label>
   <button class="btn" id="createKeyBtn" type="submit">＋ Create key</button>
  </form>
@@ -58,8 +86,8 @@ $("loginForm").addEventListener("submit",async e=>{e.preventDefault();adminKey=$
 
 $("createKeyForm").addEventListener("submit",async e=>{
  e.preventDefault();const days=Number($("keyDuration").value),device=$("keyDeviceId").value.trim(),btn=$("createKeyBtn");
- if(!Number.isSafeInteger(days)||days<1||days>3650){$("message").textContent="Choose 1 to 3650 days.";return;}
- btn.disabled=true;btn.textContent="Creating…";$("message").textContent="Creating rewarded key…";
+ if(!Number.isSafeInteger(days)||days<0||days>3650){$("message").textContent="Enter 0 for lifetime or a whole number from 1 to 3650.";return;}
+ btn.disabled=true;btn.textContent="Creating…";$("message").textContent=days===0?"Creating lifetime access key…":"Creating "+days+"-day access key…";
  try{const result=await api({action:"create_key",duration_days:days,device_id:device});if(!result?.key)throw new Error("Server did not return the new key.");lastCreatedKey=result.key;$("createdKeyText").textContent=lastCreatedKey;$("createdKeyWrap").classList.remove("hidden");$("message").textContent="Key created. Copy and save it now.";$("keyDeviceId").value="";await load();}
  catch(err){$("message").textContent=err.message||"Could not create key.";}
  finally{btn.disabled=false;btn.textContent="＋ Create key";}
