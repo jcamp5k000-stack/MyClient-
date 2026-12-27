@@ -1,43 +1,211 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#090b14">
-<title>Onyx Client · Access key</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090b12">
+<meta name="description" content="Onyx Client for Minecraft Bedrock on Android. Explore the client interface, modules, resource packs and download the Android build.">
+<title>Onyx Client — Nebula Edition</title>
 <style>
-:root{color-scheme:dark;--bg:#070711;--panel:#101020;--panel2:#19182d;--line:#30294b;--text:#f7f5ff;--muted:#a19bb9;--accent:#9b72ff;--blue:#54b9ff;--good:#83e5c1}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 12% 0%,#39256f 0,transparent 42%),radial-gradient(ellipse at 100% 24%,#102e55 0,transparent 38%),radial-gradient(ellipse at 50% 100%,#21133d 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;padding:28px 18px 48px}
-main{width:min(100%,980px);margin:0 auto}.top{display:flex;align-items:center;gap:12px;margin:0 0 64px}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#a77bff,#4caeff);display:grid;place-items:center;box-shadow:0 8px 34px #865cff77}.logo svg{width:24px}.brand{font-weight:750;letter-spacing:.04em}.tag{font-size:11px;color:#b6a9ff;border:1px solid #55458d;border-radius:99px;padding:4px 9px;margin-left:auto}
-.layout{display:grid;grid-template-columns:1fr 420px;gap:54px;align-items:center}.eyebrow{color:#a99aff;font-size:12px;font-weight:750;letter-spacing:.18em;text-transform:uppercase}.intro h1{font-size:clamp(38px,6vw,64px);line-height:1.03;letter-spacing:-.055em;margin:14px 0 18px}.intro h1 span{background:linear-gradient(100deg,#b6a2ff,#63c7ff);background-clip:text;color:transparent}.intro p{color:var(--muted);max-width:440px;font-size:16px}.points{display:grid;gap:14px;margin-top:34px}.point{display:flex;gap:12px;align-items:center;color:#c8cee0;font-size:14px}.check{width:25px;height:25px;display:grid;place-items:center;border-radius:8px;background:#8b6cff20;color:#b7a4ff}
-.panel{background:linear-gradient(155deg,#1b1930dd,#101322ee);border:1px solid #443864;border-radius:24px;padding:26px;box-shadow:0 28px 100px #000a,0 0 50px #825cff18;position:relative;overflow:hidden}.panel:before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,var(--accent),var(--blue),transparent)}.panel h2{font-size:22px;margin:0 0 5px;letter-spacing:-.03em}.sub{color:var(--muted);font-size:13px;margin:0 0 25px}label{display:block;font-size:12px;font-weight:700;color:#cbd2e5;margin:0 0 8px}input{width:100%;border:1px solid #3b3459;border-radius:12px;background:#0b0b17;color:var(--text);padding:15px;font:14px ui-monospace,SFMono-Regular,monospace;outline:none}input:focus{border-color:#9b83ff;box-shadow:0 0 0 3px #8b6cff22}.hint{color:#7f8aa4;font-size:11px;margin:8px 0 18px}.btn{width:100%;border:0;border-radius:12px;padding:14px 16px;font:700 14px system-ui;cursor:pointer;transition:transform .18s,filter .18s}.btn:active{transform:scale(.985)}.primary{background:linear-gradient(100deg,#8a6cff,#4f9df4);color:white;box-shadow:0 9px 24px #725bff35}.secondary{margin-top:10px;background:#1b2234;color:#d8def0;border:1px solid #303952;text-decoration:none;display:block;text-align:center}.btn:hover{filter:brightness(1.1)}#note{min-height:22px;margin:12px 0 0;color:var(--good);font-size:12px}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:62px}.step{background:#131326c9;border:1px solid #30294b;border-radius:15px;padding:17px}.num{color:#a99aff;font-size:11px;font-weight:800;letter-spacing:.12em}.step b{display:block;margin:7px 0 3px;font-size:13px}.step span{font-size:12px;color:var(--muted)}footer{margin-top:34px;color:#68738b;font-size:11px;text-align:center}
-@media(max-width:760px){body{padding:20px 16px 36px}.top{margin-bottom:42px}.layout{grid-template-columns:1fr;gap:30px}.intro h1{font-size:46px}.points{margin-top:22px}.steps{grid-template-columns:1fr;margin-top:32px}.step{padding:13px 16px}.panel{padding:22px}}
+:root{--bg:#090b12;--panel:#111624;--panel2:#171f30;--line:#29344a;--pink:#ff62b4;--gold:#f5c878;--cyan:#71e4db;--white:#f7f7fb;--muted:#a8b1c5}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#45204455,transparent 35%),radial-gradient(ellipse at 5% 20%,#15504a44,transparent 30%),var(--bg);color:var(--white);font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,Arial;overflow-x:hidden}
+a{color:inherit;text-decoration:none}.wrap{width:min(1160px,92%);margin:auto}
+header{position:sticky;top:0;z-index:20;background:#090b12d9;backdrop-filter:blur(16px);border-bottom:1px solid #ffffff12}
+nav{height:76px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{display:flex;align-items:center;gap:11px;font-weight:950;letter-spacing:.09em}.brand img{width:43px;height:43px;border-radius:50%}.brand em{color:var(--pink);font-style:normal}.links{display:flex;gap:24px;color:var(--muted);font-size:.92rem}.links a:hover{color:var(--cyan)}
+.hero{min-height:650px;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:55px;padding:75px 0}.pill{display:inline-flex;gap:8px;align-items:center;padding:7px 12px;border:1px solid #ff62b455;background:#ff62b411;border-radius:99px;color:#ff9bcf;font-size:.78rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+h1{font-size:clamp(3.4rem,7.5vw,6.8rem);line-height:.91;letter-spacing:-.075em;margin:24px 0}h1 span{background:linear-gradient(90deg,var(--pink),var(--gold),var(--cyan));background-clip:text;color:transparent}
+.lead{color:var(--muted);font-size:1.15rem;max-width:600px}.actions{display:flex;gap:13px;flex-wrap:wrap;margin:30px 0}.btn{display:inline-flex;align-items:center;justify-content:center;padding:13px 20px;border-radius:12px;font-weight:850;border:1px solid var(--line);transition:.2s}.btn:hover{transform:translateY(-3px);filter:brightness(1.1)}.primary{background:linear-gradient(100deg,var(--pink),#ff9c83);color:#190d18;border:0}.secondary{background:var(--panel2)}.fine{font-size:.84rem;color:var(--muted)}
+.device-wrap{perspective:1000px;animation:float 6s ease-in-out infinite}@keyframes float{50%{transform:translateY(-12px)}}.device{background:#0d111c;border:1px solid #68728b66;border-radius:25px;padding:15px;box-shadow:0 30px 100px #0009,0 0 55px #ff62b422;transform:rotateY(-8deg) rotateX(3deg)}.devicebar{display:flex;justify-content:space-between;padding:5px 5px 14px;color:var(--muted);font-size:.75rem}.live{color:var(--cyan)}.appui{display:grid;grid-template-columns:122px 1fr;min-height:390px;border:1px solid var(--line);border-radius:15px;overflow:hidden;background:#111725}.sidebar{padding:13px 8px;background:#0c111c;border-right:1px solid var(--line)}.sidebar b{display:block;color:var(--pink);font-size:.72rem;margin:5px 8px 13px}.tab{width:100%;border:0;background:transparent;color:#aab4c9;text-align:left;padding:9px 8px;border-radius:8px;margin:2px 0;cursor:pointer;font-size:.76rem}.tab.active,.tab:hover{background:#29233a;color:#ffd4e9}.screen{padding:17px}.screen h3{margin:0;font-size:1rem}.screen .hint{color:var(--muted);font-size:.7rem;margin-bottom:12px}.search{width:100%;background:#0a101b;border:1px solid var(--line);padding:9px;border-radius:8px;color:white;margin:4px 0 10px}.module{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;background:#192235;border:1px solid #2c3850;border-radius:9px;margin:7px 0;font-size:.77rem}.module small{display:block;color:var(--muted);font-size:.64rem}.switch{border:0;width:34px;height:19px;border-radius:99px;background:#455066;padding:2px;flex:none;cursor:pointer}.switch:after{content:"";display:block;width:15px;height:15px;border-radius:50%;background:white;transition:.2s}.switch.on{background:#d74e9b}.switch.on:after{transform:translateX(15px)}
+section{padding:75px 0}.head{max-width:690px;margin-bottom:30px}.eyebrow{color:var(--cyan);font-weight:850;font-size:.76rem;letter-spacing:.16em;text-transform:uppercase}.head h2{font-size:clamp(2.2rem,4.5vw,3.6rem);letter-spacing:-.055em;line-height:1.05;margin:9px 0}.head p{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.card{background:linear-gradient(145deg,#171e2e,#101522);border:1px solid var(--line);border-radius:17px;padding:22px;transition:.22s}.card:hover{transform:translateY(-5px);border-color:#a45b91}.icon{font-size:1.6rem}.card h3{margin:10px 0 5px}.card p{margin:0;color:var(--muted);font-size:.92rem}
+.modulegrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.chip{padding:12px 13px;border-radius:10px;background:#131b2a;border:1px solid var(--line);color:#dce2f0;font-size:.88rem}.chip span{color:var(--cyan);margin-right:7px}
+.packs{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.pack{padding:15px;background:#151c2b;border:1px solid var(--line);border-radius:13px}.pack b{display:block}.pack small{color:var(--muted)}
+.callout{padding:22px;border:1px solid #d39b4b66;background:#3d2c1c55;border-radius:15px;color:#f4dfb9}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.step{padding:20px;background:var(--panel);border:1px solid var(--line);border-radius:15px}.step b{color:var(--pink);display:block;margin-bottom:6px}
+footer{border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font-size:.9rem}.foot{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.reveal{opacity:0;transform:translateY(18px);transition:.7s}.reveal.show{opacity:1;transform:none}
+@media(max-width:800px){.hero{grid-template-columns:1fr;padding:55px 0}.device-wrap{max-width:570px;width:100%;margin:auto}.grid,.steps{grid-template-columns:1fr 1fr}.modulegrid,.packs{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){nav{height:auto;padding:13px 0;align-items:flex-start;flex-direction:column}.links{gap:14px;flex-wrap:wrap;font-size:.82rem}.appui{grid-template-columns:95px 1fr}.sidebar{padding:10px 5px}.screen{padding:10px}.grid,.steps{grid-template-columns:1fr}.hero{gap:30px}.device{transform:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}}
+
+/* Premium landing-page polish */
+:root{--bg:#070910;--panel:#101625;--panel2:#171f31;--line:#303c55;--pink:#ff5fb7;--gold:#ffd18a;--cyan:#75f0df}
+body{background:radial-gradient(ellipse at 78% 8%,#9b347c30,transparent 32%),radial-gradient(ellipse at 8% 36%,#167d7950,transparent 30%),linear-gradient(180deg,#080b14,#070910 65%);background-attachment:fixed}
+header{background:#080b13e8;border-bottom:1px solid #ffffff18;box-shadow:0 10px 40px #0003}.brand img{box-shadow:0 0 24px #ff62b455;border:1px solid #ffffff25}
+.hero{min-height:700px;gap:70px}.hero>div:first-child{position:relative}.hero>div:first-child:before{content:"";position:absolute;z-index:-1;inset:-65px -45px;background:radial-gradient(ellipse,#ff62b414,transparent 68%)}h1{font-weight:950;text-shadow:0 12px 55px #0008}.lead{line-height:1.8}.pill{box-shadow:0 0 30px #ff62b414}
+.btn{box-shadow:0 8px 24px #0004}.primary{box-shadow:0 10px 35px #ff62b433}.secondary:hover{border-color:#75f0df88}
+.device{border-radius:30px;background:linear-gradient(145deg,#161d2c,#090d16);box-shadow:0 38px 110px #000b,0 0 0 1px #ffffff0b,0 0 70px #ff62b41c}.appui{box-shadow:inset 0 1px #ffffff0b}.sidebar{background:linear-gradient(180deg,#0b101b,#101526)}.tab{transition:.18s}.tab.active{box-shadow:inset 2px 0 var(--pink)}.screen{background:radial-gradient(ellipse at 100% 0%,#ff62b40b,transparent 60%)}
+.module,.card,.pack,.step{box-shadow:0 12px 35px #0002}.module:hover{border-color:#ff62b477;transform:translateX(2px)}.card{background:linear-gradient(145deg,#182237dd,#0e1422);border-color:#ffffff16}.card:hover{box-shadow:0 18px 45px #0006,0 0 30px #ff62b411}.chip,.pack,.step{background:linear-gradient(145deg,#171f30,#101522);border-color:#ffffff17}
+section{scroll-margin-top:90px}.head h2{font-weight:900}.callout{backdrop-filter:blur(10px)}
+.spotify-player{display:none;margin-top:12px;padding:14px;border:1px solid #ffffff18;border-radius:14px;background:linear-gradient(145deg,#1c263a,#111827);box-shadow:0 15px 35px #0004}.spotify-player.visible{display:block}.spotify-top{display:flex;gap:12px;align-items:center}.album-art{width:82px;height:82px;flex:none;border-radius:12px;display:grid;place-items:center;font-size:2.2rem;background:radial-gradient(circle at 70% 25%,#ffd18a,#e35b9c 38%,#513a83 72%,#172036);box-shadow:0 8px 22px #0006}.track-meta{min-width:0}.track-meta b{display:block;font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.track-meta small{display:block;color:var(--muted);font-size:.72rem;margin-top:4px}.spotify-tag{display:inline-block;margin-top:7px;padding:3px 7px;border-radius:20px;background:#1db95420;color:#78e6a0;font-size:.61rem;font-weight:800;letter-spacing:.08em}.track-progress{height:4px;background:#ffffff20;border-radius:9px;margin:15px 0 7px;overflow:hidden}.track-progress span{display:block;width:36%;height:100%;background:linear-gradient(90deg,#1ed760,#a7f3c1);border-radius:9px}.track-times{display:flex;justify-content:space-between;color:#8994a9;font-size:.61rem}.spotify-actions{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:11px}.spotify-actions button{border:1px solid #ffffff1c;background:#222d42;color:#fff;border-radius:50%;width:34px;height:34px;cursor:pointer;font-size:.9rem}.spotify-actions button.play{width:43px;height:43px;background:#1ed760;color:#07130b;border:0;font-weight:900;font-size:1.1rem}.spotify-actions button:hover{transform:scale(1.07);filter:brightness(1.12)}.spotify-note{color:#8793a9;font-size:.62rem;text-align:center;margin:10px 0 0}
+@media(max-width:800px){.hero{gap:38px;min-height:0;padding:60px 0}.device-wrap{max-width:620px}}
+
+/* ONYX visual refresh */
+:root{--bg:#070812;--panel:#101322;--panel2:#171a30;--line:#343052;--pink:#a78bfa;--gold:#c4b5fd;--cyan:#67e8f9}
+body{background:radial-gradient(ellipse at 78% 4%,#7046c933,transparent 34%),radial-gradient(ellipse at 8% 35%,#155e7550,transparent 32%),linear-gradient(180deg,#090914,#060711 70%);background-attachment:fixed}
+.brand-mark{width:43px;height:43px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(145deg,#a78bfa,#67e8f9);color:#080817;font-size:1.65rem;font-weight:1000;box-shadow:0 0 28px #a78bfa66;border:1px solid #ffffff55}
+.brand em{color:#a78bfa}
+.pill{border-color:#a78bfa66;background:#a78bfa18;color:#d8ccff}
+h1 span{background:linear-gradient(90deg,#a78bfa,#67e8f9,#c4b5fd);background-clip:text;color:transparent}
+.primary{background:linear-gradient(100deg,#a78bfa,#67e8f9);color:#090817}
+.tab.active,.tab:hover{background:#272341;color:#e9e2ff}
+.tab.active{box-shadow:inset 2px 0 #a78bfa}
+.sidebar b{color:#a78bfa}
+.switch.on{background:#8b5cf6}
+.eyebrow{color:#67e8f9}
+.card:hover{border-color:#8b5cf6}
+.audio-dock{border-color:#8b5cf666}
+.audio-dock button{border-color:#8b5cf677}
+.spotify-tag{background:#1db95420}
+
+
+/* Nebula Client visual system — keeps the original page structure and workflows. */
+:root{color-scheme:dark;--bg:#070711;--panel:#101020;--panel2:#19182d;--line:#30294b;--purple:#9b72ff;--blue:#54b9ff;--accent:#9b72ff;--cyan:#54b9ff;--pink:#9b72ff;--gold:#b9a4ff;--white:#f7f5ff;--text:#f7f5ff;--muted:#a19bb9;--good:#83e5c1;--danger:#ff718d}
+html{scroll-behavior:smooth}body{background:radial-gradient(ellipse at 12% 0%,#39256f55 0,transparent 42%),radial-gradient(ellipse at 100% 24%,#102e5550 0,transparent 38%),radial-gradient(ellipse at 50% 100%,#21133d55 0,transparent 42%),#070711;color:#f7f5ff}
+header{background:#090914e8;border-bottom:1px solid #ffffff16;backdrop-filter:blur(18px)}
+.panel,.card,.metric,.step,.pack,.chip,.device{background:linear-gradient(145deg,#1b1930ee,#101322f2);border-color:#383052;box-shadow:0 18px 55px #0006,0 0 32px #805cff12}
+.btn,.primary,.btn.primary,button.primary{background:linear-gradient(105deg,#9b72ff,#54b9ff);border:0;color:#080817;box-shadow:0 9px 28px #825cff35}
+.btn.secondary,.secondary{background:#1a1a30;color:#e9e4ff;border:1px solid #393052;box-shadow:none}
+.btn.danger,.danger{background:#3a1b31;color:#ffe3ed;border:1px solid #87405f;box-shadow:none}
+input,select,textarea,.field,.search{background:#0b0b18!important;color:#f7f5ff!important;border:1px solid #393052!important}
+input:focus,select:focus,textarea:focus,.field:focus,.search:focus{border-color:#9b72ff!important;box-shadow:0 0 0 3px #9b72ff22!important;outline:none}
+.eyebrow,.num,th{color:#bba6ff!important}.brand em,.brand b,.brand span{color:#a78bfa}.pill,.tag{border-color:#5b478b;background:#9b72ff1c;color:#d9cbff}
+.card:hover,.module:hover{border-color:#9b72ff88;box-shadow:0 18px 45px #0008,0 0 28px #9b72ff17}
+.table-wrap{border:1px solid #393052;border-radius:14px;overflow-x:auto}th{background:#17152a!important}td,th{border-bottom-color:#ffffff12!important}tbody tr:hover{background:#9b72ff0b}
+.notice,.callout{border-color:#9b72ff55;background:#9b72ff12;color:#e5ddff}
+footer{border-color:#30294b;color:#a19bb9}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+</style>
+<style>
+/* Blade-inspired Onyx website + interactive GUI refinement */
+:root{--bg:#08090e;--panel:#11131b;--panel2:#191c27;--line:#303342;--pink:#9b87f5;--gold:#b7a9ff;--cyan:#b8b5ca;--white:#f3f2f8;--muted:#a1a2b2}
+body{background:radial-gradient(ellipse at 78% 0%,#7761b51b,transparent 34%),linear-gradient(180deg,#0a0b11,#07080d 75%);background-attachment:fixed}
+header{background:#090a10ed;border-bottom-color:#ffffff16}
+.brand em{color:#aa98ff}.brand-mark{background:linear-gradient(145deg,#b5a4ff,#68627e);box-shadow:0 0 22px #9b87f533}
+.pill{border-color:#9b87f555;background:#9b87f512;color:#d3caff}
+h1 span{background:linear-gradient(90deg,#b4a4ff,#e3e0ee,#8c84a8);background-clip:text;color:transparent}
+.primary{background:linear-gradient(110deg,#b4a4ff,#8f87ad);color:#0a0910}
+.eyebrow{color:#b5a6ff}.tab.active,.tab:hover{background:#292638;color:#f1edff}.sidebar b{color:#b5a6ff}.switch.on{background:#8974d9}
+.device{background:linear-gradient(145deg,#191b25,#0b0c12);border-color:#55566a88;box-shadow:0 35px 95px #000b,0 0 0 1px #ffffff0b,0 0 45px #9b87f51a}
+.appui{background:#10121a;border-color:#343646}.sidebar{background:linear-gradient(180deg,#0d0f16,#141622);border-right-color:#303342}
+.screen{background:radial-gradient(ellipse at 100% 0%,#9b87f510,transparent 62%)}
+.module{background:linear-gradient(110deg,#1c1e29,#151721);border-color:#343646;color:#ecebf4}
+.module:hover{border-color:#9b87f577}.module small{color:#a7a7b6}
+.search{background:#0c0e15;border-color:#343646}.switch{background:#4a4c5b}
+.card{background:linear-gradient(145deg,#191b26,#10121a);border-color:#303342}.card:hover{border-color:#8e7bd0;box-shadow:0 16px 38px #0007}
+.chip,.pack,.step{background:linear-gradient(145deg,#171923,#101119);border-color:#303342}
+.chip span{color:#b7a7ff}.callout{border-color:#8f7bd044;background:#24202d55;color:#e0d9f3}
+.audio-dock{background:#12131cee;border-color:#8f7bd055}.audio-dock button{background:#242332;border-color:#8f7bd066}
+.spotify-player{background:linear-gradient(145deg,#1b1c27,#11121a);border-color:#383448}
+@media(max-width:520px){.device{padding:10px}.appui{min-height:360px}.tab{font-size:.7rem;padding:8px 6px}.module{padding:8px;font-size:.72rem}}
 </style>
 </head>
 <body>
+<header><nav class="wrap"><a class="brand" href="#"><span class="brand-mark" aria-hidden="true">◈</span><span>ONYX <em>CLIENT</em></span></a><div class="links"><a href="#modules">Modules</a><a href="#packs">Resource packs</a><a href="#interface">Interface</a><a href="#install">Install</a><a href="key.html">Get a key</a><a href="owner.html">Owner page</a><a href="admin.html">Admin page</a></div></nav></header>
 <main>
-<header class="top"><div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 18 12 4l7 14h-4l-3-6-3 6H5Z" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg></div><div class="brand">ONYX CLIENT</div><div class="tag">BEDROCK EDITION</div></header>
-<section class="layout">
-<div class="intro"><div class="eyebrow">Member access</div><h1>Your client.<br><span>Your experience.</span></h1><p>Request an access key for your device. Your device ID links the key to the phone you use with Onyx Client.</p>
-<div class="points"><div class="point"><span class="check">✓</span> Device-linked access</div><div class="point"><span class="check">✓</span> Quick request process</div><div class="point"><span class="check">✓</span> Designed for Android</div></div></div>
-<section class="panel" aria-labelledby="request-title"><h2 id="request-title">Get your access key</h2><p class="sub">Enter the device ID shown on the app's key screen.</p>
-<label for="dev">DEVICE ID</label><input id="dev" placeholder="Paste your device ID" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="32"><div class="hint">Your ID is only included in the request you copy.</div>
-<button class="btn primary" id="copy" type="button">Copy key request</button><a class="btn secondary" id="contact" href="#" rel="noopener">Open request contact</a><div id="note" role="status" aria-live="polite"></div></section>
-</section>
-<section class="steps" aria-label="How it works"><div class="step"><div class="num">01 / DEVICE</div><b>Find your ID</b><span>Open Onyx Client and copy the device ID from the key screen.</span></div><div class="step"><div class="num">02 / REQUEST</div><b>Send your request</b><span>Copy the request and send it through the contact link.</span></div><div class="step"><div class="num">03 / ACTIVATE</div><b>Enter your key</b><span>Paste the key you receive into Onyx Client.</span></div></section>
-<footer>ONYX CLIENT · Secure your key and never share it publicly.</footer>
+<div class="wrap hero">
+<div><div class="pill">✦ Minecraft Bedrock · Android</div><h1>Bedrock.<br><span>Your way.</span></h1><p class="lead">Meet Onyx Client: an Android Bedrock client build with a customizable in-game menu, a broad collection of gameplay modules, visual tools, and bundled resource-pack options.</p><div class="actions"><a class="btn primary" href="https://github.com/jcamp5k000-stack/MyClient-/actions/workflows/build.yml" target="_blank" rel="noopener">↓ Get Onyx Client APK</a><a class="btn secondary" href="#interface">Explore the interface</a></div><p class="fine">Android build · Version label shown in app: 7.5 · Developed by <b>jcamptyz</b></p></div>
+<div class="device-wrap" id="interface"><div class="device"><div class="devicebar"><span>ONYX CLIENT <span class="live">● READY</span></span><span>7.5 ✦</span></div><div class="appui"><aside class="sidebar"><b>✦ ONYX MENU</b><button class="tab active" data-page="visuals">◉ Visuals</button><button class="tab" data-page="storage">▣ Storage</button><button class="tab" data-page="combat">⚔ Combat</button><button class="tab" data-page="world">◈ World</button><button class="tab" data-page="player">♙ Player</button><button class="tab" data-page="chat">✉ Chat</button><button class="tab" data-page="performance">ϟ Performance</button><button class="tab" data-page="binds">⌘ Binds</button><button class="tab" data-page="spotify">♫ Spotify</button></aside><div class="screen"><h3 id="screenTitle">Combat</h3><div class="hint" id="screenHint">Showcase of the client menu</div><input class="search" id="filter" placeholder="Search modules…" aria-label="Search modules"><div id="moduleRows"></div><div class="spotify-player" id="spotifyPlayer"><div class="spotify-top"><div class="album-art" id="albumArt">✦</div><div class="track-meta"><b id="trackTitle">Midnight Drive</b><small id="trackArtist">Onyx Radio · Demo track</small><span class="spotify-tag">♫ NOW PLAYING</span></div></div><div class="track-progress"><span id="trackProgress"></span></div><div class="track-times"><span id="trackElapsed">1:12</span><span id="trackDuration">3:24</span></div><div class="spotify-actions"><button type="button" id="trackPrev" aria-label="Previous track">|◀</button><button type="button" class="play" id="trackPlay" aria-label="Play or pause">Ⅱ</button><button type="button" id="trackNext" aria-label="Next track">▶|</button></div><p class="spotify-note">Interactive interface preview · not connected to Spotify</p></div></div></div></div><p class="fine" style="text-align:center">Onyx Client showcase recreated from your screen recording, isolated on a clean dark background.</p></div>
+</div>
+<section class="wrap reveal" id="modules"><div class="head"><div class="eyebrow">Inside the client</div><h2>A lot more than a menu.</h2><p>The uploaded build contains module code for combat, visuals, world information, player utilities and movement. Select a category in the preview above to explore a sample of the module names.</p></div><div class="modulegrid">
+<div class="chip"><span>✦</span>Chunk Finder</div><div class="chip"><span>✦</span>Entity ESP</div><div class="chip"><span>✦</span>Block ESP</div><div class="chip"><span>✦</span>Freecam</div><div class="chip"><span>✦</span>Kill Aura</div><div class="chip"><span>✦</span>Auto Totem</div><div class="chip"><span>✦</span>Player Tracker</div><div class="chip"><span>✦</span>Waypoints</div><div class="chip"><span>✦</span>Xray</div><div class="chip"><span>✦</span>Fullbright</div><div class="chip"><span>✦</span>Speedometer</div><div class="chip"><span>✦</span>Velocity</div>
+</div></section>
+<section class="wrap reveal"><div class="head"><div class="eyebrow">Designed to explore</div><h2>Tools for different play styles.</h2></div><div class="grid">
+<article class="card"><div class="icon">⚔️</div><h3>Combat modules</h3><p>The APK includes module classes such as Kill Aura, Auto Totem, Auto Weapon, Fast Mine and Auto Crystal.</p></article>
+<article class="card"><div class="icon">👁️</div><h3>Visual modules</h3><p>Explore code for Entity ESP, Mob ESP, Block ESP, Drop ESP, Tunnel ESP, Fullbright and Xray.</p></article>
+<article class="card"><div class="icon">🧭</div><h3>World awareness</h3><p>Chunk Finder, Dig Radar, Storage Finder, Waypoints, Death Marker and Player Tracker appear in the build.</p></article>
+<article class="card"><div class="icon">🏃</div><h3>Movement & player</h3><p>Freecam, Boat Fly, Anti AFK, Speedometer, Velocity and WTap are among the module classes found.</p></article>
+<article class="card"><div class="icon">📋</div><h3>Player information</h3><p>Player List, Player Log, Entity Stats, Coords HUD, Target HUD and Kill Counter are included in the app code.</p></article>
+<article class="card"><div class="icon">⚙️</div><h3>Client utilities</h3><p>Config storage, saved configurations, module search, menu controls and a panic action are referenced in the APK.</p></article>
+</div></section>
+<section class="wrap reveal" id="packs"><div class="head"><div class="eyebrow">Bundled content</div><h2>Make the look your own.</h2><p>The uploaded APK includes these resource-pack files. Availability and behavior depend on Minecraft and the app's pack import flow.</p></div><div class="packs">
+<div class="pack"><b>Onyx Theme</b><small>DonutTheme · OnyxDark · OnyxPurple</small></div><div class="pack"><b>Crystal styles</b><small>Crystal Cyan · Lime · Pink · Red</small></div><div class="pack"><b>Glint styles</b><small>Glint Blue · Pink · Red</small></div><div class="pack"><b>Visual tweaks</b><small>Low Fire · Clear Air · Clear Glass · No Vignette</small></div><div class="pack"><b>Equipment looks</b><small>Neon Armor · Pastel Armor · Neon Tools · Pastel Tools</small></div><div class="pack"><b>World details</b><small>Ore Glow · Spawner Glow · Sprinkle Leaves</small></div><div class="pack"><b>Block styles</b><small>Smooth Blocks · Sweet Planks · Obsidian Pop</small></div><div class="pack"><b>Other packs</b><small>PvP Icons · Quick Transfer · Valuables Pop · Candy Cane</small></div>
+</div></section>
+<section class="wrap reveal"><div class="callout"><b>Compatibility & feature note</b><br>This page describes code and bundled files detected inside the uploaded APK. Finding a module class or resource pack in an APK does not prove that every feature works in every Minecraft version, server, or device. Verify behavior in your own installation and follow server rules.</div></section>
+<section class="wrap reveal" id="install"><div class="head"><div class="eyebrow">Ready to try it?</div><h2>Get the Android build.</h2><p>Download the APK from this website. Keep <code>app-debug.apk</code> beside <code>index.html</code> in your GitHub Pages repository so the download link works.</p></div><div class="steps"><div class="step"><b>01 · Download</b>Tap the APK download button. Check that the download completes before opening it.</div><div class="step"><b>02 · Install</b>Android may ask you to allow installs from your browser or file manager. Only install builds you trust.</div><div class="step"><b>03 · Launch</b>Open Onyx Client and follow the prompts shown in the app. Minecraft compatibility can vary by build.</div></div><div class="actions"><a class="btn primary" href="app-debug.apk" download>↓ Download APK</a><a class="btn secondary" href="https://github.com/jcamp5k000-stack/Donut-website-working" target="_blank" rel="noopener">Website repository</a></div></section>
 </main>
+<section id="live-statistics" class="wrap" style="padding:54px 0 68px">
+  <div class="head"><span class="eyebrow">ONYX NETWORK</span><h2>Live Statistics</h2><p>Current key and device activity across ONYX.</p></div>
+  <div class="stats-grid">
+    <div class="stat-card"><small>Registered Devices</small><strong id="publicDevices">—</strong></div>
+    <div class="stat-card"><small>Active Keys</small><strong id="publicActive">—</strong></div>
+    <div class="stat-card"><small>Expired Keys</small><strong id="publicExpired">—</strong></div>
+    <div class="stat-card"><small>Revoked Keys</small><strong id="publicRevoked">—</strong></div>
+    <div class="stat-card"><small>Verified Ad Completions</small><strong id="publicAds">—</strong></div>
+    <div class="stat-card"><small>Online · Last 5 Minutes</small><strong id="publicOnline">—</strong></div>
+  </div><p id="statsUpdated" class="muted" style="text-align:center;font-size:.82rem;margin-top:14px">Loading live statistics…</p>
+</section>
+<style>
+.stats-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px}
+.stat-card{padding:22px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,#171f30,#101624);box-shadow:0 12px 34px #0003}
+.stat-card small{display:block;color:var(--muted);font-size:.82rem}
+.stat-card strong{display:block;font-size:2rem;line-height:1.2;margin-top:8px;color:var(--cyan)}
+@media(max-width:650px){.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stat-card{padding:15px}.stat-card strong{font-size:1.55rem}}
+</style>
 <script>
-const CONTACT_URL="https://discord.gg/AZrbATBmNf";
-const dev=document.getElementById("dev"),note=document.getElementById("note"),contact=document.getElementById("contact");
-const fromApp=new URLSearchParams(location.search).get("device");
-if(fromApp)dev.value=fromApp.replace(/[^0-9a-zA-Z]/g,"").slice(0,32);
-contact.href=CONTACT_URL;
-function requestText(){return "Onyx Client key request\nDevice ID: "+dev.value.trim();}
-document.getElementById("copy").addEventListener("click",async()=>{
- if(!dev.value.trim()){note.textContent="Enter your device ID first.";dev.focus();return;}
- try{await navigator.clipboard.writeText(requestText());note.textContent="Request copied. Send it using the contact button.";}
- catch(e){dev.focus();dev.select();note.textContent="Clipboard access was blocked. Copy the selected device ID manually.";}
-});
+(async()=>{const ids={devices:"publicDevices",activeKeys:"publicActive",expiredKeys:"publicExpired",revokedKeys:"publicRevoked",verifiedAds:"publicAds",onlineDevices:"publicOnline"};try{const r=await fetch("https://gtdcdomoewlcguadlboi.supabase.co/functions/v1/public-stats");if(!r.ok)throw new Error("Stats unavailable");const d=await r.json();for(const [k,id] of Object.entries(ids))document.getElementById(id).textContent=Number(d[k]??0).toLocaleString();document.getElementById("statsUpdated").textContent="Updated "+new Date(d.updatedAt).toLocaleString()}catch(e){document.getElementById("statsUpdated").textContent="Live statistics are temporarily unavailable."}})();
 </script>
+<footer><div class="wrap foot"><span><b>ONYX CLIENT</b> · Bedrock on Android</span><span>Developed by <b>jcamptyz</b> · <a href="owner.html">Owner login</a></span></div></footer>
+<script>
+const data={
+visuals:[["Entity ESP","Entity highlighting"],["Mob ESP","Mob highlighting"],["StorageESP","Storage highlighting · moved here"],["Tunnel ESP","Tunnel visualization"],["Fullbright","Visual module"],["Xray","Visual module"],["No Weather","Visual module"],["Time Changer","Visual module"],["No Particles","Visual module"]],
+storage:[["Storage Finder","Storage detection"],["Chest markers","Storage visualization"],["Barrel markers","Storage visualization"]],
+combat:[["AutoCrystal","Crystal module"],["AutoTotem","Offhand utility"],["AutoWeapon","Combat utility"],["CombatTimer","Fight timer"],["Kill Aura","Combat module"],["Velocity","Knockback control"]],
+world:[["Chunk Finder","DonutSMP utility"],["Dig Radar","World information"],["Waypoints","Location utility"],["Player Tracker","Player information"],["Death Marker","Location utility"]],
+player:[["Coords HUD","On-screen information"],["Target HUD","On-screen information"],["Player List","Player information"],["Speedometer","Movement information"],["Totem Count","Inventory information"]],
+chat:[["Chat Logger","Chat utility"],["Chat Filter","Chat utility"],["Chat Alerts","Chat utility"]],
+performance:[["FPS Display","Performance readout"],["Fast Render","Performance option"],["Entity Culling","Performance option"]],
+binds:[["Pinned modules","Floating game-screen shortcuts"],["Drag position","Move a shortcut"],["Tap to toggle","Quick module control"]],
+spotify:[["Now Playing","Spotify track title and artist"],["Album Artwork","Current song cover art"],["Previous Track","Skip to previous"],["Play / Pause","Playback control"],["Next Track","Skip to next"]]
+};
+const titles={visuals:"Visuals",storage:"Storage",combat:"Combat",world:"World",player:"Player",chat:"Chat",performance:"Performance",binds:"Binds",spotify:"Spotify"};
+let active="visuals";const rows=document.getElementById("moduleRows"),filter=document.getElementById("filter");
+function render(){let q=filter.value.toLowerCase();const player=document.getElementById("spotifyPlayer");if(active==="spotify"){rows.style.display="none";filter.style.display="none";player.classList.add("visible");return}else{rows.style.display="block";filter.style.display="block";player.classList.remove("visible")}rows.innerHTML="";data[active].filter(x=>x[0].toLowerCase().includes(q)).forEach((x,i)=>{let el=document.createElement("div");el.className="module";let label=document.createElement("span");label.textContent=x[0];let small=document.createElement("small");small.textContent=x[1];label.appendChild(small);let b=document.createElement("button");b.className="switch"+(i===0?" on":"");b.setAttribute("aria-label","Preview control "+x[0]);b.onclick=()=>b.classList.toggle("on");el.append(label,b);rows.appendChild(el)})}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));b.classList.add("active");active=b.dataset.page;document.getElementById("screenTitle").textContent=titles[active];document.getElementById("screenHint").textContent="Onyx interface preview · illustrative controls";filter.value="";render()});
+filter.addEventListener("input",render);render();
+const demoTracks=[["Midnight Drive","Onyx Radio · Demo track","✦","1:12","3:24"],["Neon Skyline","Onyx Radio · Demo track","☾","0:48","2:58"],["Crystal Waves","Onyx Radio · Demo track","◇","2:06","4:01"]];
+let trackIndex=0,playing=true;
+function updateTrack(){const t=demoTracks[trackIndex];document.getElementById("trackTitle").textContent=t[0];document.getElementById("trackArtist").textContent=t[1];document.getElementById("albumArt").textContent=t[2];document.getElementById("trackElapsed").textContent=t[3];document.getElementById("trackDuration").textContent=t[4];document.getElementById("trackProgress").style.width=(28+trackIndex*19)+"%"}
+document.getElementById("trackPlay").addEventListener("click",()=>{playing=!playing;document.getElementById("trackPlay").textContent=playing?"Ⅱ":"▶";document.getElementById("trackArtist").textContent=playing?"Onyx Radio · Demo track":"Paused · Demo track"});
+document.getElementById("trackPrev").addEventListener("click",()=>{trackIndex=(trackIndex+demoTracks.length-1)%demoTracks.length;updateTrack()});
+document.getElementById("trackNext").addEventListener("click",()=>{trackIndex=(trackIndex+1)%demoTracks.length;updateTrack()});
+updateTrack();
+const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("show");obs.unobserve(e.target)}}),{threshold:.1});document.querySelectorAll(".reveal").forEach(e=>obs.observe(e));
+</script>
+
+<style>
+/* Audio controls are an addition only; the existing Onyx Client layout and GUI stay untouched. */
+.audio-dock{position:fixed;right:16px;bottom:16px;z-index:50;display:flex;align-items:center;gap:9px;padding:9px 11px;border:1px solid #ff62b455;border-radius:14px;background:#101522ee;box-shadow:0 8px 30px #0008;backdrop-filter:blur(12px);font:600 12px system-ui;color:#f7f7fb}
+.audio-dock button{border:1px solid #ff62b477;background:#29233a;color:#fff;border-radius:9px;padding:8px 11px;font:600 12px system-ui;cursor:pointer}
+.audio-dock button:hover{background:#49304d;transform:translateY(-1px)}
+.audio-dock .audio-state{color:#a8b1c5;min-width:58px}
+@media(max-width:520px){.audio-dock{right:10px;bottom:10px;padding:7px;gap:6px}.audio-dock button{padding:7px 9px}}
+</style>
+<div class="audio-dock" aria-label="Website audio controls">
+  <span class="audio-state" id="audioState">Music off</span>
+  <button type="button" id="musicToggle">♫ Enable music</button>
+</div>
+<script>
+(()=>{
+  let ctx=null, musicOn=false, timer=null, step=0, master=null;
+  const state=document.getElementById('audioState');
+  const toggle=document.getElementById('musicToggle');
+  function audio(){if(!ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;ctx=new AC();master=ctx.createGain();master.gain.value=.22;master.connect(ctx.destination)}if(ctx.state==='suspended')ctx.resume();return ctx}
+  function tone(freq,duration,volume,wave='sine',when=0){const c=audio();if(!c)return;const o=c.createOscillator(),g=c.createGain();o.type=wave;o.frequency.setValueAtTime(freq,c.currentTime+when);g.gain.setValueAtTime(.0001,c.currentTime+when);g.gain.exponentialRampToValueAtTime(Math.max(.0002,volume),c.currentTime+when+.06);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+when+duration);o.connect(g);g.connect(master);o.start(c.currentTime+when);o.stop(c.currentTime+when+duration+.04)}
+  const notes=[261.63,329.63,392,329.63,293.66,349.23,440,349.23,220,293.66,369.99,293.66,246.94,311.13,392,311.13];
+  function musicStep(){const n=notes[step%notes.length];tone(n,1.7,.035,'sine');if(step%4===0)tone(n/2,2.8,.025,'triangle');step++}
+  function setMusic(on){const c=audio();if(!c){state.textContent='Audio unavailable';return}musicOn=on;if(on){musicStep();timer=setInterval(musicStep,850);toggle.textContent='Ⅱ Pause music';state.textContent='Music on'}else{clearInterval(timer);timer=null;toggle.textContent='♫ Enable music';state.textContent='Music off'}}
+  toggle.addEventListener('click',()=>setMusic(!musicOn));
+  // Short synthesized click feedback for website controls, including the interactive GUI switches.
+  document.addEventListener('click',e=>{const target=e.target.closest('button,a,.switch,.tab');if(!target||target===toggle)return;tone(740,.075,.045,'triangle');tone(990,.055,.022,'sine',.035)},{capture:true});
+})();
+</script>
+
+
+<section id="showcase-video" class="wrap" style="padding:70px 0">
+  <div class="head"><span class="eyebrow">CLIENT SHOWCASE</span><h2>See Onyx Client in action</h2><p>The recording is cropped to the Onyx Client interface, with the Minecraft gameplay background removed.</p></div>
+  <video controls playsinline preload="metadata" style="display:block;width:100%;max-height:620px;object-fit:contain;background:#080b12;border:1px solid #29344a;border-radius:18px;box-shadow:0 24px 70px #0008" src="./donut-client-showcase-clean-1.mp4">
+    Your browser does not support HTML video.
+  </video>
+</section>
+
 </body></html>
