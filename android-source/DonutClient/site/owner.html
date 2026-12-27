@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090914"><title>Onyx · Owner Console</title>
+<style>
+:root{color-scheme:dark;--bg:#080811;--surface:#111322;--surface2:#171a2c;--line:#302d4d;--purple:#a78bfa;--cyan:#67e8f9;--muted:#9da5bd;--text:#f4f3ff;--good:#78e6b0;--danger:#fb7185}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#6940b52b,transparent 34%),radial-gradient(ellipse at 5% 35%,#155e7530,transparent 30%),#080811;color:var(--text);font:15px/1.6 system-ui,-apple-system,Segoe UI,Arial;min-height:100vh}button,input,select{font:inherit}button{cursor:pointer}.wrap{width:min(1180px,92%);margin:auto}
+header{position:sticky;top:0;z-index:10;background:#090914e8;backdrop-filter:blur(18px);border-bottom:1px solid #ffffff16}.top{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:15px}.brand{font-weight:1000;letter-spacing:.13em}.brand b{color:var(--purple)}.top a{color:var(--cyan);text-decoration:none;font-size:.9rem}
+main{padding:36px 0 70px}.login{width:min(460px,100%);margin:7vh auto}.panel{background:linear-gradient(145deg,#171a2d,#101322);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 18px 60px #0004}.login h1{font-size:2rem;line-height:1.1;margin:7px 0}.muted{color:var(--muted)}.eyebrow{color:var(--cyan);font-size:.72rem;font-weight:900;letter-spacing:.17em}.field{display:block;width:100%;margin:7px 0 17px;padding:14px 15px;border:1px solid #393653;border-radius:12px;background:#0b0d19;color:#fff;outline:none}.field:focus{border-color:var(--purple);box-shadow:0 0 0 3px #a78bfa22}.btn{border:1px solid #a78bfa55;border-radius:11px;padding:11px 16px;background:linear-gradient(110deg,#a78bfa,#67e8f9);color:#090914;font-weight:900}.btn.secondary{background:#1b1d32;color:#e9e5ff;border-color:#44405e}.btn.danger{background:#3b1c2c;color:#ffdce4;border-color:#85405a}.btn.small{padding:7px 10px;font-size:.78rem}.hidden{display:none!important}
+.heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;margin:4px 0 22px}.heading h1{font-size:clamp(1.8rem,4vw,2.7rem);line-height:1.1;margin:5px 0}.heading .right{display:flex;gap:9px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0 22px}.metric{background:linear-gradient(145deg,#191c31,#101321);border:1px solid #34314f;border-radius:17px;padding:19px;min-height:112px}.metric small{display:block;color:var(--muted);font-size:.82rem}.metric strong{display:block;font-size:2rem;line-height:1.2;margin-top:9px;letter-spacing:-.04em}
+.notice{padding:14px 16px;border:1px solid #a78bfa55;background:#a78bfa12;border-radius:13px;color:#dcd4ff;margin:15px 0 20px}.section{margin:18px 0 20px}.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}.section h2{font-size:1.13rem;margin:0}.tools{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.search{min-width:min(280px,100%);padding:10px 12px;border-radius:10px;border:1px solid #393653;background:#0b0d19;color:#fff}
+.table-wrap{overflow-x:auto;border:1px solid #ffffff12;border-radius:13px}table{width:100%;border-collapse:collapse;min-width:700px;font-size:.84rem}td.hash{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.72rem;overflow-wrap:anywhere;word-break:break-all;min-width:190px;max-width:290px;color:#d8d2f5}th,td{text-align:left;padding:13px 12px;border-bottom:1px solid #ffffff12;vertical-align:middle}th{color:var(--cyan);font-size:.73rem;text-transform:uppercase;letter-spacing:.08em;background:#0e1120}tbody tr:hover{background:#ffffff06}tbody tr:last-child td{border-bottom:0}.pill{display:inline-flex;padding:4px 8px;border-radius:99px;background:#a78bfa1b;color:#d9ccff;font-size:.72rem;font-weight:800}.pill.good{background:#78e6b018;color:var(--good)}.pill.bad{background:#fb718518;color:#ff9baa}.actions{display:flex;gap:6px;flex-wrap:wrap}.empty{padding:22px;text-align:center;color:var(--muted)}#message,#loginMessage{min-height:24px;color:#fbbf24;margin:12px 0}.subtext{font-size:.8rem;color:var(--muted);margin-top:5px}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:18px}.top{min-height:66px}}@media(max-width:480px){.wrap{width:94%}.grid{grid-template-columns:1fr 1fr;gap:9px}.metric{padding:14px;min-height:95px}.metric strong{font-size:1.6rem}.heading{align-items:flex-start}.heading .right{width:100%}.heading .right .btn{flex:1}.search{width:100%;min-width:0}.section-head{align-items:stretch}.section-head .tools{width:100%}.section-head .tools>*{flex:1}}
+
+/* Nebula Client visual system — keeps the original page structure and workflows. */
+:root{color-scheme:dark;--bg:#070711;--panel:#101020;--panel2:#19182d;--line:#30294b;--purple:#9b72ff;--blue:#54b9ff;--accent:#9b72ff;--cyan:#54b9ff;--pink:#9b72ff;--gold:#b9a4ff;--white:#f7f5ff;--text:#f7f5ff;--muted:#a19bb9;--good:#83e5c1;--danger:#ff718d}
+html{scroll-behavior:smooth}body{background:radial-gradient(ellipse at 12% 0%,#39256f55 0,transparent 42%),radial-gradient(ellipse at 100% 24%,#102e5550 0,transparent 38%),radial-gradient(ellipse at 50% 100%,#21133d55 0,transparent 42%),#070711;color:#f7f5ff}
+header{background:#090914e8;border-bottom:1px solid #ffffff16;backdrop-filter:blur(18px)}
+.panel,.card,.metric,.step,.pack,.chip,.device{background:linear-gradient(145deg,#1b1930ee,#101322f2);border-color:#383052;box-shadow:0 18px 55px #0006,0 0 32px #805cff12}
+.btn,.primary,.btn.primary,button.primary{background:linear-gradient(105deg,#9b72ff,#54b9ff);border:0;color:#080817;box-shadow:0 9px 28px #825cff35}
+.btn.secondary,.secondary{background:#1a1a30;color:#e9e4ff;border:1px solid #393052;box-shadow:none}
+.btn.danger,.danger{background:#3a1b31;color:#ffe3ed;border:1px solid #87405f;box-shadow:none}
+input,select,textarea,.field,.search{background:#0b0b18!important;color:#f7f5ff!important;border:1px solid #393052!important}
+input:focus,select:focus,textarea:focus,.field:focus,.search:focus{border-color:#9b72ff!important;box-shadow:0 0 0 3px #9b72ff22!important;outline:none}
+.eyebrow,.num,th{color:#bba6ff!important}.brand em,.brand b,.brand span{color:#a78bfa}.pill,.tag{border-color:#5b478b;background:#9b72ff1c;color:#d9cbff}
+.card:hover,.module:hover{border-color:#9b72ff88;box-shadow:0 18px 45px #0008,0 0 28px #9b72ff17}
+.table-wrap{border:1px solid #393052;border-radius:14px;overflow-x:auto}th{background:#17152a!important}td,th{border-bottom-color:#ffffff12!important}tbody tr:hover{background:#9b72ff0b}
+.notice,.callout{border-color:#9b72ff55;background:#9b72ff12;color:#e5ddff}
+footer{border-color:#30294b;color:#a19bb9}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+</style></head>
+<body><header><div class="wrap top"><div class="brand">◈ ONYX <b>OWNER</b></div><a href="admin.html">Admin Console</a><a href="./">← Back to website</a></div></header>
+<main class="wrap">
+<section id="login" class="panel login"><div class="eyebrow">SECURE ADMIN ACCESS</div><h1>Owner sign in</h1><p class="muted">Sign in with your authorized Onyx administrator account.</p><form id="loginForm"><label>Email<input class="field" id="email" type="email" autocomplete="username" required></label><label>Password<input class="field" id="password" type="password" autocomplete="current-password" required></label><button class="btn" type="submit">Sign in to dashboard</button></form><p id="loginMessage"></p></section>
+<section id="dashboard" class="hidden">
+<div class="heading"><div><div class="eyebrow">CONTROL CENTER</div><h1>Owner dashboard</h1><div class="muted" id="signedIn"></div></div><div class="right"><button class="btn secondary" id="refresh">↻ Refresh data</button><button class="btn danger" id="logout">Sign out</button></div></div>
+<div class="notice">Normal keys last 24 hours. Owner keys use a number of days: 0 = lifetime; 1 or more = that many days. Enter a Device ID to lock a key to that device, or leave it blank to allow any device. You can revoke a key at any time.</div>
+<div class="grid">
+<div class="metric"><small>Registered devices</small><strong id="devices">—</strong></div><div class="metric"><small>Active keys</small><strong id="active">—</strong></div><div class="metric"><small>Expired keys</small><strong id="expired">—</strong></div><div class="metric"><small>Revoked keys</small><strong id="revoked">—</strong></div><div class="metric"><small>Verified ad completions</small><strong id="ads">—</strong></div><div class="metric"><small>Online · last 5 min</small><strong id="online">—</strong></div>
+</div>
+<div class="panel section">
+  <div class="section-head"><div><h2>Create a new ONYX key</h2><div class="subtext">Set the key duration in days. Use 0 for lifetime. Optionally lock it to the Device ID shown in the ONYX app.</div></div></div>
+  <div class="tools" style="align-items:end">
+    <div style="flex:1;min-width:220px"><strong>Device ID lock (optional)</strong><input class="field" id="deviceIdInput" placeholder="Paste the exact Device ID from the ONYX app" autocomplete="off" style="margin:7px 0 0"><div class="subtext">Blank = works on any device. Filled in = only that device.</div></div>
+    <div style="flex:1;min-width:160px"><strong>Duration (days)</strong><input class="field" id="durationDaysInput" type="number" min="0" step="1" value="0" inputmode="numeric" style="margin:7px 0 0"><div class="subtext">0 = lifetime. 1 or more = number of days.</div></div>
+    <button class="btn" id="createKeyBtn" type="button">＋ Create key</button>
+  </div>
+  <div id="createdKeyWrap" class="notice hidden"><strong>New key — copy it now:</strong><div id="createdKeyText" style="font-family:ui-monospace,monospace;overflow-wrap:anywhere;margin:8px 0"></div><button class="btn secondary small" id="copyCreatedKey" type="button">Copy key</button><div class="subtext">For security, the full key is shown only once. Save it before closing this page.</div></div>
+</div>
+<div class="panel section" id="adminKeysPanel">
+  <div class="section-head"><div><h2>Admin access keys</h2><div class="subtext">Create separate admin keys. Admins can manage rewarded keys only; they cannot access owner keys.</div></div></div>
+  <div class="tools" style="align-items:end">
+    <div style="flex:1;min-width:160px"><strong>Duration (days)</strong><input class="field" id="adminDurationDays" type="number" min="0" step="1" value="0" inputmode="numeric" style="margin:7px 0 0"><div class="subtext">0 = lifetime.</div></div>
+    <button class="btn" id="createAdminKeyBtn" type="button">＋ Create admin key</button>
+  </div>
+  <div id="newAdminKeyWrap" class="notice hidden"><strong>New admin key — copy it now:</strong><div id="newAdminKeyText" style="font-family:ui-monospace,monospace;overflow-wrap:anywhere;margin:8px 0"></div><button class="btn secondary small" id="copyAdminKeyBtn" type="button">Copy admin key</button><div class="subtext">The full key is shown only once. Save it before closing this page.</div></div>
+  <div class="table-wrap"><table><thead><tr><th>Admin key</th><th>Status</th><th>Expires</th><th>Manage</th></tr></thead><tbody id="adminKeysList"></tbody></table></div>
+</div>
+<div class="panel section"><div class="section-head"><div><h2>Access keys</h2><div class="subtext">Readable device labels and short key fingerprints are shown here. Full technical hashes are available by tapping the value. The original key is only shown once when created.</div></div><div class="tools"><input id="keySearch" class="search" placeholder="Search device / type / status…"></div></div><div class="table-wrap"><table><thead><tr><th>Device ID</th><th>Key fingerprint</th><th>Type</th><th>Status</th><th>Issued</th><th>Expires</th><th>Manage</th></tr></thead><tbody id="keys"></tbody></table></div></div>
+<div class="panel section"><div class="section-head"><div><h2>Key activity & login history</h2><div class="subtext">Successful validations, rejected attempts, extensions and revocations.</div></div><div class="tools"><select id="eventFilter" class="search"><option value="all">All activity</option><option value="validated">Successful logins</option><option value="rejected">Rejected keys</option><option value="extended">Time extensions</option><option value="revoked">Revocations</option></select></div></div><div class="table-wrap"><table><thead><tr><th>Time</th><th>Event</th><th>Device</th><th>Key type</th><th>Details</th></tr></thead><tbody id="events"></tbody></table></div></div>
+<div class="panel section"><div class="section-head"><div><h2>Registered devices</h2><div class="subtext">Device IDs are privacy-masked; only the last four characters are stored and displayed.</div></div></div><div class="table-wrap"><table><thead><tr><th>Device ID</th><th>App version</th><th>Last seen</th></tr></thead><tbody id="devicesList"></tbody></table></div></div>
+<p id="message"></p></section></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+const SUPABASE_URL="https://gtdcdomoewlcguadlboi.supabase.co",SUPABASE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd0ZGNkb21vZXdsY2d1YWRsYm9pIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5ODUzNjUsImV4cCI6MjExMzU2MTM2NX0.h_c1o3kl7WFrBrG7ssj6qoKNbHa2EDgVVmIDZbMPNcs";
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+const ANY_DEVICE_HASH="6e692bdb6d4efa7bfdcb5d92d514b6b2ca5766c43a470d408b8ab96815406b8c";
+const $=id=>document.getElementById(id),fmt=v=>v?new Date(v).toLocaleString():"—";let dashboardData={};
+function emptyRow(body,cols,msg){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=cols;td.className="empty";td.textContent=msg;tr.appendChild(td);body.appendChild(tr)}
+function showDashboard(user){$("login").classList.add("hidden");$("dashboard").classList.remove("hidden");$("signedIn").textContent=user.email||"";load()}
+async function api(body){const {data,error}=await sb.functions.invoke("owner-dashboard",{body});if(error)throw error;if(data?.error)throw new Error(data.error);return data}
+async function load(){ $("message").textContent="Loading dashboard…";try{dashboardData=await api({});const d=dashboardData,s=d.stats||{};for(const [id,key] of [["devices","devices"],["active","activeKeys"],["expired","expiredKeys"],["revoked","revokedKeys"],["ads","verifiedAds"],["online","onlineDevices"]])$(id).textContent=s[key]??0;renderKeys();renderEvents();renderDevices();renderAdminKeys();$("message").textContent="Updated "+new Date().toLocaleTimeString()}catch(e){$("message").textContent=e.message||"Could not load dashboard"}}
+function renderKeys(){const body=$("keys");body.innerHTML="";const q=$("keySearch").value.trim().toLowerCase();const deviceMap=new Map((dashboardData.recentDevices||[]).map(d=>[d.device_id_hash,d]));const rows=(dashboardData.recentKeys||[]).filter(k=>[k.device_id_hash,k.key_hash,k.key_type,k.status].join(" ").toLowerCase().includes(q));if(!rows.length){emptyRow(body,7,"No matching keys found.");return}rows.forEach(k=>{const tr=document.createElement("tr");const device=deviceMap.get(k.device_id_hash);const deviceLabel=k.device_id_last4?"ONYX-DVC-"+k.device_id_last4.toUpperCase():(k.device_id_hash===ANY_DEVICE_HASH?"Any device":(k.device_id_hash?"First device to activate":"Not recorded"));const keyFingerprint=k.key_hash?("ONYX-KEY-"+k.key_hash.slice(0,4).toUpperCase()+"-"+k.key_hash.slice(-4).toUpperCase()):"Unavailable";const values=[deviceLabel,keyFingerprint,k.key_type,k.status,fmt(k.issued_at),fmt(k.expires_at)];values.forEach((v,i)=>{const td=document.createElement("td");if(i<2){td.className="hash";td.title=i===0?"Privacy-masked device ID": "SHA-256 fingerprint; original key is not recoverable"}if(i===3){const span=document.createElement("span");span.className="pill "+(v==="active"?"good":v==="revoked"?"bad":"");span.textContent=v;td.appendChild(span)}else td.textContent=v;tr.appendChild(td)});const td=document.createElement("td"),actions=document.createElement("div");actions.className="actions";if(k.status==="active"&&k.key_type==="owner"){const revoke=document.createElement("button");revoke.className="btn danger small";revoke.textContent="Revoke";revoke.onclick=()=>revokeKey(k.id);actions.appendChild(revoke)}else actions.textContent="—";td.appendChild(actions);tr.appendChild(td);body.appendChild(tr)})}
+function renderEvents(){const body=$("events");body.innerHTML="";const filter=$("eventFilter").value;const devMap=new Map((dashboardData.recentDevices||[]).map(d=>[d.device_id_hash,d.device_id_last4]));const rows=(dashboardData.keyEvents||[]).filter(e=>filter==="all"||e.event_type===filter);if(!rows.length){emptyRow(body,5,"No activity recorded yet.");return}rows.forEach(e=>{const tr=document.createElement("tr"),details=e.details||{},device=devMap.get(e.device_id_hash);const vals=[fmt(e.created_at),e.event_type||"—",device?"ONYX-DVC-"+device.toUpperCase():(e.device_id_hash?"ONYX-DEVICE-"+e.device_id_hash.slice(0,4).toUpperCase()+"…":"—"),details.key_type||"—",details.app_version|| (details.added_hours?("Added "+details.added_hours+" hours"):"—")];vals.forEach((v,i)=>{const td=document.createElement("td");td.textContent=v;tr.appendChild(td)});body.appendChild(tr)})}
+function renderDevices(){const body=$("devicesList");body.innerHTML="";const rows=dashboardData.recentDevices||[];if(!rows.length){emptyRow(body,3,"No devices registered yet.");return}rows.forEach(d=>{const tr=document.createElement("tr");const vals=[d.device_id_last4?"ONYX-DVC-"+d.device_id_last4.toUpperCase():"Unknown device ID",d.last_app_version||"—",fmt(d.last_seen_at)];vals.forEach((v,i)=>{const td=document.createElement("td");if(i===0){td.className="hash";td.title="Privacy-masked device ID"}td.textContent=v;tr.appendChild(td)});body.appendChild(tr)})}
+
+let lastAdminKey="";
+function renderAdminKeys(){
+ const body=$("adminKeysList"); if(!body)return; body.replaceChildren();
+ const rows=(dashboardData.recentKeys||[]).filter(k=>k.key_type==="admin");
+ if(!rows.length){emptyRow(body,4,"No admin keys created yet.");return;}
+ rows.forEach(k=>{const tr=document.createElement("tr");
+ const fingerprint=k.key_hash?"ONYX-KEY-"+k.key_hash.slice(0,4).toUpperCase()+"-"+k.key_hash.slice(-4).toUpperCase():"Unavailable";
+ const values=[fingerprint,k.status,fmt(k.expires_at)];
+ values.forEach((v,i)=>{const td=document.createElement("td");td.textContent=v;if(i===0){td.className="hash";td.title="Stored SHA-256 fingerprint; original key cannot be recovered"}if(i===1){const b=document.createElement("span");b.className="pill "+(v==="active"?"good":v==="revoked"?"bad":"");b.textContent=v;td.replaceChildren(b)}tr.appendChild(td)});
+ const td=document.createElement("td");
+ if(k.status==="active"){const b=document.createElement("button");b.className="btn danger small";b.type="button";b.textContent="Revoke";b.onclick=async()=>{if(!confirm("Revoke this admin key?"))return;try{await api({action:"revoke_admin_key",key_id:k.id});$("message").textContent="Admin key revoked.";await load()}catch(e){$("message").textContent=e.message||"Could not revoke admin key"}};td.appendChild(b)}else td.textContent="—";
+ tr.appendChild(td);body.appendChild(tr);
+ });
+}
+$("createAdminKeyBtn").addEventListener("click",async()=>{
+ const days=Number($("adminDurationDays").value);
+ if(!Number.isSafeInteger(days)||days<0){$("message").textContent="Enter 0 for lifetime or a whole number of days.";return;}
+ const btn=$("createAdminKeyBtn");btn.disabled=true;btn.textContent="Creating…";$("message").textContent="Creating admin key…";
+ try{const r=await api({action:"create_admin_key",duration_days:days});if(!r?.key)throw new Error("Server did not return an admin key.");lastAdminKey=r.key;$("newAdminKeyText").textContent=lastAdminKey;$("newAdminKeyWrap").classList.remove("hidden");$("message").textContent="Admin key created. Copy and save it now.";await load()}
+ catch(e){$("message").textContent=e.message||"Could not create admin key"}
+ finally{btn.disabled=false;btn.textContent="＋ Create admin key"}
+});
+$("copyAdminKeyBtn").addEventListener("click",async()=>{if(!lastAdminKey)return;try{await navigator.clipboard.writeText(lastAdminKey);$("copyAdminKeyBtn").textContent="Copied!";setTimeout(()=>$("copyAdminKeyBtn").textContent="Copy admin key",1800)}catch{$("message").textContent="Copy failed — select and copy the key text above."}});
+
+async function revokeKey(id){if(!confirm("Revoke this rewarded key? This cannot be undone."))return;$("message").textContent="Revoking key…";try{await api({action:"revoke",key_id:id});await load()}catch(e){$("message").textContent=e.message}}
+async function extendKey(id,hours){if(!confirm("Add "+hours+" hours to this rewarded key?"))return;$("message").textContent="Extending key…";try{await api({action:"extend",key_id:id,hours});await load()}catch(e){$("message").textContent=e.message}}
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginMessage").textContent="Signing in…";const {data,error}=await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error){$("loginMessage").textContent=error.message;return}showDashboard(data.user)});
+let lastCreatedKey = "";
+$("createKeyBtn").addEventListener("click",async()=>{
+  const deviceId=$("deviceIdInput").value.trim();
+  if(deviceId && (deviceId.length<4 || deviceId.length>256)){ $("message").textContent="Enter a valid Device ID (4–256 characters)."; return; }
+  const daysRaw=$("durationDaysInput").value.trim();
+  const days=Number(daysRaw);
+  if(daysRaw==="" || !Number.isSafeInteger(days) || days<0){$("message").textContent="Enter 0 for lifetime or a whole number of days (1 or more).";return;}
+  const durationText=days===0?"lifetime":days+" day(s)";
+  const lockText=deviceId?"locked to the device ending in "+deviceId.slice(-4):"available on any device";
+  $("message").textContent="Creating "+durationText+" key ("+lockText+")…";
+  $("createKeyBtn").disabled=true;$("createKeyBtn").textContent="Creating…";$("message").textContent="Creating key…";
+  try{
+    const result=await api({action:"create_key",key_type:"owner",device_id:deviceId,duration_days:days});
+    if(!result?.key)throw new Error("The server did not return a key. Refresh and try again.");lastCreatedKey=result.key;$("createdKeyText").textContent=lastCreatedKey;$("deviceIdInput").value="";$("durationDaysInput").value="0";$("createdKeyWrap").classList.remove("hidden");
+    $("message").textContent="New ONYX key created. Copy and save it now.";
+    await load();
+  }catch(e){$("message").textContent=e.message||"Could not create key"}
+  finally{$("createKeyBtn").disabled=false;$("createKeyBtn").textContent="＋ Create key"}
+});
+$("copyCreatedKey").addEventListener("click",async()=>{if(!lastCreatedKey)return;try{await navigator.clipboard.writeText(lastCreatedKey);$("copyCreatedKey").textContent="Copied!";setTimeout(()=>$("copyCreatedKey").textContent="Copy key",1800)}catch{$("message").textContent="Copy failed — select and copy the key text above."}});
+$("refresh").onclick=load;$("logout").onclick=async()=>{await sb.auth.signOut();$("dashboard").classList.add("hidden");$("login").classList.remove("hidden");$("password").value=""};$("keySearch").addEventListener("input",renderKeys);$("eventFilter").addEventListener("change",renderEvents);
+
+</script></body></html>
