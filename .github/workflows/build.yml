@@ -38,10 +38,6 @@ jobs:
             exit 1
           fi
 
-      - name: Inspect relay source
-        run: |
-          find extracted/DonutClient -type f | grep -E '/(Relay.kt|RakRelay.kt|MainActivity.kt)
-
       - name: Build debug APK
         working-directory: extracted/DonutClient
         run: |
