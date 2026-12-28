@@ -40,7 +40,21 @@ jobs:
 
       - name: Inspect relay source
         run: |
-          find extracted/DonutClient -type f \\( -name 'Relay.kt' -o -name 'RakRelay.kt' -o -name 'MainActivity.kt' \\) -print -exec sed -n '1,260p' {} \\\;
+          find extracted/DonutClient -type f | grep -E '/(Relay.kt|RakRelay.kt|MainActivity.kt)
+
+      - name: Build debug APK
+        working-directory: extracted/DonutClient
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleDebug --stacktrace
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: DonutClient-build
+          path: extracted/DonutClient/app/build/outputs/apk/debug/*.apk
+ | while IFS= read -r f; do echo "===== $f ====="; sed -n '1,300p' "$f"; done
 
       - name: Build debug APK
         working-directory: extracted/DonutClient
