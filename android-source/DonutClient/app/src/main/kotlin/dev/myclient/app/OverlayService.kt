@@ -953,7 +953,7 @@ class OverlayService : Service() {
 
         wareSearchHolder?.let { h ->
             h.removeAllViews()
-            if (wareSearching) h.addView(searchBar(wareSearchRefresh))
+            h.addView(searchBar(wareSearchRefresh))
         }
         fillWareList()
     }
@@ -1038,13 +1038,13 @@ class OverlayService : Service() {
         val q = search.trim().lowercase()
         val cat = Category.values().firstOrNull { it.name == tab }
         val mods = when {
-            wareSearching && q.isNotEmpty() -> Host.manager.modules.filter { vis(it) && it.name.lowercase().contains(q) }
+            q.isNotEmpty() -> Host.manager.modules.filter { vis(it) && it.name.lowercase().contains(q) }
             cat != null -> Host.manager.modules.filter { it.category == cat && vis(it) }
             else -> emptyList()
         }.sortedWith(compareByDescending<Module> { UiTheme.isFav(it.name) }.thenBy { it.name.lowercase() })
         if (mods.isNotEmpty() || cat != null || (wareSearching && q.isNotEmpty())) {
-            wareTitle?.text = if (wareSearching && q.isNotEmpty()) "Search modules" else wareName(tab)
-            wareSub?.text = if (wareSearching && q.isNotEmpty()) "${mods.size} matching modules" else wareHint(tab)
+            wareTitle?.text = if (q.isNotEmpty()) "Search modules" else wareName(tab)
+            wareSub?.text = if (q.isNotEmpty()) "${mods.size} matching modules" else wareHint(tab)
             if (mods.isEmpty()) box.addView(label("No modules in this category yet.", 12f, dim))
             mods.forEach { box.addView(wareRow(it)) }
             if (selectedModuleName !in mods.map { it.name } && mods.isNotEmpty()) selectedModuleName = mods.first().name
