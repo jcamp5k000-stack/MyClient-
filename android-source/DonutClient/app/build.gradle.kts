@@ -16,8 +16,8 @@ android {
         applicationId = "dev.myclient.app"
         minSdk = 28
         targetSdk = 35
-        versionCode = System.getenv("ONYX_VERSION_CODE")?.toIntOrNull() ?: 97
-        versionName = "8.12"
+        versionCode = System.getenv("ONYX_VERSION_CODE")?.toIntOrNull() ?: 98
+        versionName = "8.13"
     }
 
     // One fixed signing key for every build (GitHub Actions otherwise makes a new random one each run, and Android refuses to
