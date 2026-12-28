@@ -23,10 +23,13 @@ jobs:
 
       # Restore one shared debug certificate so Android recognizes each APK as an update.
       - name: Restore stable Android debug signing key
+        id: signing-cache
         uses: actions/cache@v4
         with:
           path: ~/.android/debug.keystore
           key: onyx-client-debug-signing-v1
+          restore-keys: |
+            onyx-client-debug-signing-
 
       - name: Create signing key if this is the first build
         run: |
@@ -67,6 +70,18 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew :app:assembleDebug --stacktrace
+
+      - name: Verify APK package and signing certificate
+        working-directory: ${{ steps.project.outputs.dir }}
+        run: |
+          APK="$(find app/build/outputs/apk/debug -name '*.apk' -print -quit)"
+          if [ -z "$APK" ]; then
+            echo "ERROR: APK was not produced."
+            exit 1
+          fi
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK"
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" | grep -E "package:|application-label:"
+          echo "Stable debug signing cache hit: ${{ steps.signing-cache.outputs.cache-hit }}"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
