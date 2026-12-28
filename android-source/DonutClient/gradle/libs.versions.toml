@@ -6,12 +6,9 @@ composeBom = "2025.09.00"
 activityCompose = "1.11.0"
 coreKtx = "1.17.0"
 
-# Bedrock protocol library (AllayMC fork of CloudburstMC Protocol, tracks new Minecraft versions).
-# BUMP THIS to the newest release/snapshot that matches your Minecraft version.
-# Browse: https://central.sonatype.com/artifact/org.allaymc.protocol/bedrock-codec
-bedrockProtocol = "1.26.50-R1"
-# The "common" artifact is published on its own, only as R1.
-bedrockCommon = "1.26.10-R1"
+# CloudburstMC Protocol snapshot includes Bedrock protocol 2259 (Minecraft 1.26.70/1.26.71).
+# Keep codec, common, and connection on the same snapshot version.
+bedrockProtocol = "3.0.0.Beta15-SNAPSHOT"
 
 minecraftAuth = "4.1.2"
 jose4j = "0.9.6"
@@ -21,9 +18,9 @@ gson = "2.13.2"
 minecraft-auth = { module = "net.raphimc:MinecraftAuth", version.ref = "minecraftAuth" }
 jose4j = { module = "org.bitbucket.b_c:jose4j", version.ref = "jose4j" }
 gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
-bedrock-codec = { module = "org.allaymc.protocol:bedrock-codec", version.ref = "bedrockProtocol" }
-bedrock-common = { module = "org.allaymc.protocol:common", version.ref = "bedrockCommon" }
-bedrock-connection = { module = "org.allaymc.protocol:bedrock-connection", version.ref = "bedrockProtocol" }
+bedrock-codec = { module = "org.cloudburstmc.protocol:bedrock-codec", version.ref = "bedrockProtocol" }
+bedrock-common = { module = "org.cloudburstmc.protocol:common", version.ref = "bedrockProtocol" }
+bedrock-connection = { module = "org.cloudburstmc.protocol:bedrock-connection", version.ref = "bedrockProtocol" }
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
 kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
