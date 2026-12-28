@@ -8,7 +8,7 @@ import kotlin.math.atan2
 internal fun actionBar(ctx: ClientContext, text: String, stayTicks: Int = 40) {
     ctx.sendToClient(SetTitlePacket().apply {
         type = SetTitlePacket.Type.ACTIONBAR
-        this.text = text
+        setText(text)
         fadeInTime = 0; stayTime = stayTicks; fadeOutTime = 10
         xuid = ""; platformOnlineId = ""
     })
