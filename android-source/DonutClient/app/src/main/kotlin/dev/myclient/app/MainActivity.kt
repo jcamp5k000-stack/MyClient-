@@ -90,7 +90,7 @@ class MainActivity : ComponentActivity() {
             startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
             return
         }
-        startForegroundService(Intent(this, OverlayService::class.java))
+        startForegroundService(Intent(this, OverlayService::class.java).setAction("show"))
     }
 
     private fun stopOverlay() {
@@ -167,8 +167,8 @@ class MainActivity : ComponentActivity() {
         val account = Host.account
         val owner = License.isOwner(this@MainActivity)
         var page by remember { mutableStateOf(0) }
-        val tabs = listOf("\\u25B6" to "Play", "\\u25D0" to "Look", "\\u25A6" to "Library") +
-            (if (owner) listOf("\\u26BF" to "Keys") else emptyList())
+        val tabs = listOf("▶" to "Play", "◐" to "Look", "▦" to "Library") +
+            (if (owner) listOf("⚿" to "Keys") else emptyList())
         val dim = MaterialTheme.colorScheme.onSurfaceVariant
         val accent = MaterialTheme.colorScheme.primary
         val surface = MaterialTheme.colorScheme.surfaceVariant
