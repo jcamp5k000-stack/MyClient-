@@ -23,7 +23,7 @@ class ChatTimestamps : Module("ChatTimestamps", Category.CHAT) {
         context.sendToClient(TextPacket().apply {
             type = TextPacket.Type.CHAT
             sourceName = packet.sourceName
-            message = "\u00a78[$stamp]\u00a7r $msg"
+            setMessage("\u00a78[$stamp]\u00a7r $msg")
             xuid = packet.xuid ?: ""
         })
         return true   // the original line is replaced by the stamped one
