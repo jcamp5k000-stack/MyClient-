@@ -38,6 +38,20 @@ jobs:
             exit 1
           fi
 
+      - name: Inspect relay implementation
+        run: |
+          for f in \
+            extracted/DonutClient/core/src/main/kotlin/dev/myclient/core/Relay.kt \
+            extracted/DonutClient/core/src/main/kotlin/dev/myclient/core/net/RakRelay.kt \
+            extracted/DonutClient/app/src/main/kotlin/dev/myclient/app/MainActivity.kt; do
+            if [ -f "$f" ]; then
+              echo "===== $f ====="
+              sed -n '1,280p' "$f"
+            else
+              echo "MISSING: $f"
+            fi
+          done
+
       - name: Build debug APK
         working-directory: extracted/DonutClient
         run: |
