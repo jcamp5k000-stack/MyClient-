@@ -6,6 +6,6 @@ import org.cloudburstmc.protocol.bedrock.packet.TextPacket
 internal fun clientMessage(text: String) = TextPacket().apply {
     type = TextPacket.Type.RAW
     sourceName = ""
-    message = "\u00a75[Donut Client]\u00a7r $text"
+    setMessage("\u00a75[Donut Client]\u00a7r $text")
     xuid = ""
 }
