@@ -63,7 +63,7 @@ object UiTheme {
 
     /** v75: force-migrate existing installs to the approved three-panel Onyx Blade GUI. */
     private fun applyOnyxBladeOnce() {
-        if ((prefs?.getInt("uiVer", 0) ?: 0) >= 21) return
+        if ((prefs?.getInt("uiVer", 0) ?: 0) >= 22) return
         meteorGui = false
         wareGui = true
         columns = false
@@ -75,7 +75,7 @@ object UiTheme {
         colors(0xFF9B72FFL, 0xFF090B16L, 0xFF17172AL, 0xFFF5F3FFL, 0xFFA9A4C4L)
         snowPanel = false; snowScreen = false; snowApp = false
         lights = false; lightsScreen = false; sprinkles = false; shimmer = false; goldMode = false
-        prefs?.edit()?.putInt("uiVer", 21)?.apply()
+        prefs?.edit()?.putInt("uiVer", 22)?.apply()
     }
     /** v70: use the Blade preset as the default CSGO-cheat-style GUI without overwriting later user choices. */
     private fun applyBladeOnce() {
