@@ -2,7 +2,7 @@ package dev.myclient.core.net
 
 import dev.myclient.core.modules.Reflect
 import org.cloudburstmc.protocol.bedrock.data.definitions.ItemDefinition
-import org.cloudburstmc.protocol.bedrock.definition.DefinitionRegistry
+import org.cloudburstmc.protocol.common.DefinitionRegistry
 import java.lang.reflect.InvocationHandler
 import java.lang.reflect.Proxy
 import java.util.concurrent.ConcurrentHashMap

@@ -25,7 +25,7 @@ class TargetHud : Module("TargetHud", Category.RENDER) {
         if (d > range.value) return false
         context.sendToClient(SetTitlePacket().apply {
             type = SetTitlePacket.Type.ACTIONBAR
-            text = "\u00a7c${t.name} \u00a77- \u00a7f${d.toInt()}m"
+            setText("\u00a7c${t.name} \u00a77- \u00a7f${d.toInt()}m")
             fadeInTime = 0; stayTime = 12; fadeOutTime = 6
             xuid = ""; platformOnlineId = ""
         })

@@ -143,7 +143,7 @@ internal object BlockNames {
     /** Runtime id of a block definition (the library's own accessor first, a by-name read as a fallback). */
     fun rid(def: Any?): Int? = when (def) {
         null -> null
-        is BlockDefinition -> def.runtimeId()
+        is BlockDefinition -> def.getRuntimeId()
         else -> (Reflect.get(def, "RuntimeId") as? Number)?.toInt()
     }
 

@@ -37,7 +37,7 @@ class DropEsp : Module("DropEsp", Category.DONUT), EspSource {
             is StartGamePacket, is ChangeDimensionPacket -> drops.clear()
             is AddItemEntityPacket -> {
                 val item = packet.itemInHand
-                val id = runCatching { item.definition.identifier() }.getOrNull()?.removePrefix("minecraft:") ?: "item"
+                val id = runCatching { item.definition.getIdentifier() }.getOrNull()?.removePrefix("minecraft:") ?: "item"
                 val p = packet.position
                 drops[packet.runtimeEntityId] = Drop(
                     packet.uniqueEntityId, id, runCatching { item.count }.getOrDefault(1),

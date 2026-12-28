@@ -20,7 +20,7 @@ class CoordsHud : Module("CoordsHud", Category.PLAYER) {
         val dir = listOf("S", "W", "N", "E")[(((yaw + 45) / 90).toInt()) % 4]
         context.sendToClient(SetTitlePacket().apply {
             type = SetTitlePacket.Type.ACTIONBAR
-            text = "\u00a7fXYZ \u00a7a${p.x.toInt()} ${p.y.toInt()} ${p.z.toInt()} \u00a77| \u00a7e$dir"
+            setText("\u00a7fXYZ \u00a7a${p.x.toInt()} ${p.y.toInt()} ${p.z.toInt()} \u00a77| \u00a7e$dir")
             fadeInTime = 0; stayTime = 20; fadeOutTime = 5
             xuid = ""; platformOnlineId = ""
         })

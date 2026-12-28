@@ -16,8 +16,8 @@ android {
         applicationId = "dev.myclient.app"
         minSdk = 28
         targetSdk = 35
-        versionCode = 95
-        versionName = "8.11"
+        versionCode = System.getenv("ONYX_VERSION_CODE")?.toIntOrNull() ?: 98
+        versionName = "8.13"
     }
 
     // One fixed signing key for every build (GitHub Actions otherwise makes a new random one each run, and Android refuses to
@@ -26,12 +26,6 @@ android {
     // reads from repository secrets (see .github/workflows/release.yml). Never commit that key file.
     val releaseKeystore: String? = System.getenv("RELEASE_KEYSTORE")
     signingConfigs {
-        getByName("debug") {
-            storeFile = file("debug.keystore")
-            storePassword = "android"
-            keyAlias = "androiddebugkey"
-            keyPassword = "android"
-        }
         if (releaseKeystore != null) {
             create("release") {
                 storeFile = file(releaseKeystore)

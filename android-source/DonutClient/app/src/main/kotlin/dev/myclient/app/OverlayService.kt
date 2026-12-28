@@ -81,7 +81,7 @@ class OverlayService : Service() {
     private var scrollLp: LinearLayout.LayoutParams? = null
     private var tabsRow: LinearLayout? = null
     private var listBox: LinearLayout? = null
-    private var tab = "COMBAT"
+    private var tab = "RENDER"
     private var panelX = -1
     private var panelY = -1
     private var passThrough = false
@@ -117,6 +117,10 @@ class OverlayService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             "toggle" -> toggleMenu()
+            "show" -> {
+                if (panel == null) showPanel()
+                else if (passThrough) setPassThrough(false)
+            }
             "stop" -> stopSelf()
         }
         return START_STICKY
@@ -703,7 +707,7 @@ class OverlayService : Service() {
     private fun hidePanel() {
         val p = panel ?: return
         panel = null; tabsRow = null; listBox = null; scroll = null; scrollLp = null; panelLp = null
-        wareSide = null; wareVer = null; wareTitle = null; wareSub = null; wareSearchHolder = null
+        wareSide = null; wareVer = null; wareTitle = null; wareSub = null; wareSearchHolder = null; wareDetailBox = null
         passThrough = false; panelOpen = false
         ui.removeCallbacks(idleTask)
         Host.save()
@@ -811,6 +815,8 @@ class OverlayService : Service() {
     private var wareTitle: TextView? = null
     private var wareSub: TextView? = null
     private var wareSearchHolder: LinearLayout? = null
+    private var wareDetailBox: LinearLayout? = null
+    private var selectedModuleName: String = "ESP"
     private var wareSearching = false
     private val wareSearchRefresh = Runnable { fillWareList() }
 
@@ -850,101 +856,86 @@ class OverlayService : Service() {
         wareSearching = true
         search = ""
         val (sw, sh) = screen()
-        val wrap = LinearLayout.LayoutParams.WRAP_CONTENT
         val match = LinearLayout.LayoutParams.MATCH_PARENT
-        val w = (sw * 0.86f).toInt().coerceIn(dp(520), dp(940)).coerceAtMost(sw - dp(16))
-        val bodyH = (sh - dp(84)).coerceIn(dp(190), dp(560))
-        val sideW = if (w < dp(560)) dp(120) else dp(176)
-        val anim = animate && UiTheme.menuAnim
-        val line = UiTheme.withAlpha(0xFFFFFFFF.toInt(), 16)
-
+        val wrap = LinearLayout.LayoutParams.WRAP_CONTENT
+        val w = (sw - dp(20)).coerceAtLeast(dp(300))
+        val bodyH = (sh - dp(92)).coerceIn(dp(260), dp(760))
+        val landscape = sw >= dp(720)
+        val sideW = if (sw >= dp(900)) dp(154) else dp(112)
+        val detailW = if (landscape) (w * 0.31f).toInt().coerceIn(dp(230), dp(330)) else 0
+        val line = UiTheme.withAlpha(accent, 105)
         val root = object : FrameLayout(this) {
             override fun dispatchTouchEvent(ev: MotionEvent): Boolean { resetIdle(); return super.dispatchTouchEvent(ev) }
         }.apply {
-            background = rounded(UiTheme.withAlpha(UiTheme.panelBg, UiTheme.panelOpacity), UiTheme.corner).also {
-                it.setStroke(dp(1), UiTheme.withAlpha(0xFFFFFFFF.toInt(), 22)); panelBgDrawable = it
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(0xF5090616.toInt(), 0xF5100824.toInt(), 0xF5070612.toInt())).apply {
+                cornerRadius = dp(18).toFloat(); setStroke(dp(1), line)
             }
             clipToOutline = true
         }
         val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-
         val lp = params(w, WindowManager.LayoutParams.WRAP_CONTENT)
         lp.x = if (panelX >= 0) panelX.coerceIn(0, (sw - w).coerceAtLeast(0)) else ((sw - w) / 2).coerceAtLeast(0)
         lp.y = if (panelY >= 0) panelY.coerceIn(0, (sh - dp(120)).coerceAtLeast(0)) else dp(8)
         panelLp = lp
-
-        // ---- header: logo + name, config pill, panic, click-through, search, close
-        val header = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(dp(12), dp(8), dp(6), dp(8)) }
+        val header = LinearLayout(this).apply {
+            gravity = Gravity.CENTER_VERTICAL; setPadding(dp(14), dp(9), dp(10), dp(9))
+            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                intArrayOf(0xFF10051F.toInt(), 0xFF21083F.toInt(), 0xFF10051F.toInt())).apply {
+                cornerRadius = dp(16).toFloat(); setStroke(dp(1), line)
+            }
+        }
         header.addView(android.widget.ImageView(this).apply { setImageResource(R.drawable.ic_logo) },
-            LinearLayout.LayoutParams(dp(28), dp(28)).apply { rightMargin = dp(9) })
+            LinearLayout.LayoutParams(dp(38), dp(38)).apply { rightMargin = dp(10) })
         val titles = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        titles.addView(label("ONYX CLIENT", 13f, UiTheme.textColor).apply {
-            titleView = this; typeface = Typeface.DEFAULT_BOLD; letterSpacing = 0.08f
+        titles.addView(label("ONYX CLIENT", 18f, UiTheme.textColor).apply {
+            typeface = Typeface.create("sans-serif-black", Typeface.BOLD); letterSpacing = 0.04f; titleView = this
         })
-        titles.addView(label("v" + appVersion(), 10f, dim).also { wareVer = it })
+        titles.addView(label("BEDROCK  •  MOBILE", 9f, dim).apply { letterSpacing = 0.08f })
         header.addView(titles)
         header.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
-        val cfgName = UiTheme.activeConfig
-        header.addView(LinearLayout(this).apply {
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(10), dp(5), dp(12), dp(5))
-            background = rounded(UiTheme.withAlpha(cardBg, 255), 14)
-            addView(View(this@OverlayService).apply {
-                background = rounded(if (cfgName.isEmpty()) UiTheme.withAlpha(dim, 120) else 0xFF3DDC84.toInt(), 4, oval = true)
-            }, LinearLayout.LayoutParams(dp(7), dp(7)).apply { rightMargin = dp(7) })
-            addView(label(if (cfgName.isEmpty()) "No config" else cfgName, 11f, UiTheme.textColor))
-            setOnClickListener { tab = "CFG"; wareSearching = false; search = ""; render() }
-        }, LinearLayout.LayoutParams(wrap, wrap).apply { rightMargin = dp(4) })
-        fun hdrIcon(glyph: String, color: Int, onClick: () -> Unit) = label(glyph, 17f, color).apply {
-            setPadding(dp(9), dp(3), dp(9), dp(3)); setOnClickListener { onClick() }
+        header.addView(label("v" + appVersion(), 11f, UiTheme.textColor).apply {
+            setPadding(dp(10), dp(7), dp(10), dp(7)); background = rounded(UiTheme.withAlpha(accent, 38), 12)
+        })
+        fun hdrIcon(glyph: String, action: () -> Unit) = label(glyph, 20f, accent).apply {
+            setPadding(dp(10), dp(5), dp(10), dp(5)); setOnClickListener { action() }
         }
-        header.addView(hdrIcon("\u23FB", 0xFFFF6B6B.toInt()) {
-            val n = Host.manager.panic(); Host.save(); Host.addLog("Panic: $n module(s) switched off"); if (panel != null) render()
-        })
-        header.addView(hdrIcon("\u25D0", dim) { setPassThrough(true) })
-        header.addView(hdrIcon("\uD83D\uDD0D", dim) {
-            wareSearching = !wareSearching
-            if (!wareSearching) search = ""
-            render()
-        })
-        header.addView(hdrIcon("\u2715", dim) { hidePanel() })
-        content.addView(header, LinearLayout.LayoutParams(match, wrap))
+        header.addView(hdrIcon("⚙") { tab = "STYLE"; wareSearching = false; search = ""; render() })
+        header.addView(hdrIcon("×") { hidePanel() })
+        content.addView(header, LinearLayout.LayoutParams(match, wrap).apply { setMargins(dp(7), dp(7), dp(7), dp(7)) })
         content.addView(View(this).apply { setBackgroundColor(line) }, LinearLayout.LayoutParams(match, dp(1)))
-
-        // ---- body: sidebar | list
         val body = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        val side = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(8), dp(8), dp(8), dp(8)) }
+        val side = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(8), dp(10), dp(8), dp(10)) }
         wareSide = side
         body.addView(android.widget.ScrollView(this).apply { addView(side); isVerticalScrollBarEnabled = false },
             LinearLayout.LayoutParams(sideW, match))
-        body.addView(View(this).apply { setBackgroundColor(line) }, LinearLayout.LayoutParams(dp(1), match))
-
-        val right = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), dp(10), dp(12), dp(6)) }
+        body.addView(View(this).apply { setBackgroundColor(UiTheme.withAlpha(accent, 75)) }, LinearLayout.LayoutParams(dp(1), match))
+        val center = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(10), dp(10), dp(10), dp(8)) }
         wareTitle = label("", 18f, UiTheme.textColor).apply { typeface = Typeface.DEFAULT_BOLD }
-        wareSub = label("", 11f, dim).apply { setPadding(0, 0, 0, dp(8)) }
-        right.addView(wareTitle); right.addView(wareSub)
+        wareSub = label("", 10f, dim).apply { setPadding(0, 0, 0, dp(7)) }
+        center.addView(wareTitle); center.addView(wareSub)
         val searchHolder = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        wareSearchHolder = searchHolder
-        right.addView(searchHolder)
+        wareSearchHolder = searchHolder; center.addView(searchHolder)
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         listBox = box
         val sv = android.widget.ScrollView(this).apply { addView(box); isVerticalScrollBarEnabled = false }
-        scroll = sv
-        right.addView(sv, LinearLayout.LayoutParams(match, 0, 1f))
-        body.addView(right, LinearLayout.LayoutParams(0, match, 1f))
+        scroll = sv; center.addView(sv, LinearLayout.LayoutParams(match, 0, 1f))
+        body.addView(center, LinearLayout.LayoutParams(0, match, 1f))
+        if (landscape) {
+            body.addView(View(this).apply { setBackgroundColor(UiTheme.withAlpha(accent, 75)) }, LinearLayout.LayoutParams(dp(1), match))
+            val detailScroll = android.widget.ScrollView(this).apply { isVerticalScrollBarEnabled = false }
+            val detail = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(10), dp(10), dp(10), dp(10)) }
+            detailScroll.addView(detail); wareDetailBox = detail
+            body.addView(detailScroll, LinearLayout.LayoutParams(detailW, match))
+        } else wareDetailBox = null
         content.addView(body, LinearLayout.LayoutParams(match, bodyH))
-
-        root.addView(content, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT))
-
-        passThrough = false
-        resetIdle()
+        root.addView(content, FrameLayout.LayoutParams(match, wrap))
+        passThrough = false; resetIdle()
         drag(header, lp, pressScale = false, target = root, onEnd = { panelX = lp.x; panelY = lp.y }) { }
-        if (anim) { root.alpha = 0f; root.scaleX = 0.94f; root.scaleY = 0.94f }
+        if (UiTheme.menuAnim) { root.alpha = 0f; root.scaleX = 0.97f; root.scaleY = 0.97f }
         wm.addView(root, lp)
-        if (anim) root.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(UiTheme.animMs.toLong()).setInterpolator(DecelerateInterpolator()).start()
-        panel = root
-        panelOpen = true
-        render()
+        if (UiTheme.menuAnim) root.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(180).setInterpolator(DecelerateInterpolator()).start()
+        panel = root; panelOpen = true; render()
     }
 
     /** Sidebar, search box and list for the current page. */
@@ -952,16 +943,17 @@ class OverlayService : Service() {
         if (wareSide == null) return
         setPanelFocusable(false)
         val owner = License.isOwner(this)
-        val pages = listOf("HUD", "BINDS", "CFG", "STYLE", "SPOTIFY") + (if (owner) listOf("KEYS") else emptyList())
+        val pages = listOf("HUD", "CFG", "STYLE") + (if (owner) listOf("KEYS") else emptyList())
+        val settingsChildren = listOf("BINDS", "SPOTIFY")
         if (tab == "KEYS" && !owner) tab = Category.COMBAT.name
-        if (tab != "STYLE" && tab !in pages && Category.values().none { it.name == tab }) tab = Category.COMBAT.name
+        if (tab !in pages && tab !in settingsChildren && Category.values().none { it.name == tab }) tab = Category.COMBAT.name
 
         if (Official.active && Category.values().firstOrNull { it.name == tab }?.let { c -> Host.manager.modules.none { it.category == c && vis(it) } } == true) tab = Category.PERF.name
         fillWareSide(pages)
 
         wareSearchHolder?.let { h ->
             h.removeAllViews()
-            if (wareSearching) h.addView(searchBar(wareSearchRefresh))
+            h.addView(searchBar(wareSearchRefresh))
         }
         fillWareList()
     }
@@ -969,12 +961,18 @@ class OverlayService : Service() {
     /** Rebuilds only the sidebar (page buttons + on-counts + header line). Called when a module is switched. */
     private fun fillWareSide(pagesIn: List<String>? = null) {
         val side = wareSide ?: return
-        val pages = pagesIn ?: (listOf("HUD", "BINDS", "CFG", "STYLE", "SPOTIFY") + (if (License.isOwner(this)) listOf("KEYS") else emptyList()))
+        val pages = pagesIn ?: (listOf("HUD", "CFG", "STYLE") + (if (License.isOwner(this)) listOf("KEYS") else emptyList()))
         side.removeAllViews()
         side.addView(wareSection("FEATURES"))
         for (c in Category.values()) if (Host.manager.modules.any { it.category == c && vis(it) }) side.addView(wareNav(c.name))
         side.addView(wareSection("CLIENT"))
-        for (p in pages) side.addView(wareNav(p))
+        for (p in pages) {
+            side.addView(wareNav(p))
+            if (p == "STYLE") {
+                side.addView(wareSubNav("BINDS"))
+                side.addView(wareSubNav("SPOTIFY"))
+            }
+        }
         val on = Host.manager.modules.count { it.enabled }
         wareVer?.text = "v" + appVersion() + "  \u00B7  " + on + " on"
     }
@@ -1021,47 +1019,124 @@ class OverlayService : Service() {
         return row
     }
 
+    /** Nested Settings destinations for Spotify controls and mobile touch binds. */
+    private fun wareSubNav(n: String): View = label(
+        (if (n == "SPOTIFY") "\u266B  " else "\u2318  ") + wareName(n),
+        11f, if (tab == n) accent else dim
+    ).apply {
+        setPadding(dp(34), dp(7), dp(6), dp(7))
+        background = if (tab == n) rounded(UiTheme.withAlpha(accent, 24), 7) else null
+        layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+            .apply { bottomMargin = dp(1) }
+        setOnClickListener { tab = n; wareSearching = false; search = ""; render(); scroll?.scrollTo(0, 0) }
+    }
+
     /** Title, subtitle and the list of the current page (also called while you type in the search box). */
     private fun fillWareList() {
         val box = listBox ?: return
-        cardSyncs.clear()
-        box.removeAllViews()
+        cardSyncs.clear(); box.removeAllViews()
         val q = search.trim().lowercase()
-        if (wareSearching && q.isNotEmpty()) {
-            val hits = Host.manager.modules.filter { vis(it) && it.name.lowercase().contains(q) }.sortedBy { it.name.lowercase() }
-            wareTitle?.text = "Search"
-            wareSub?.text = "${hits.size} result(s) for \"${search.trim()}\""
-            if (hits.isEmpty()) box.addView(label("No module matches.", 13f, dim))
-            hits.forEach { box.addView(wareRow(it)) }
-            return
-        }
-        wareTitle?.text = wareName(tab)
-        wareSub?.text = wareHint(tab)
         val cat = Category.values().firstOrNull { it.name == tab }
-        when {
-            cat != null -> {
-                val mods = Host.manager.modules.filter { it.category == cat && vis(it) }
-                    .sortedWith(compareByDescending<Module> { UiTheme.isFav(it.name) }.thenBy { it.name.lowercase() })
-                if (mods.isEmpty()) box.addView(label("No modules in this category yet.", 13f, dim))
-                mods.forEach { box.addView(wareRow(it)) }
+        val mods = when {
+            q.isNotEmpty() -> Host.manager.modules.filter { vis(it) && it.name.lowercase().contains(q) }
+            cat != null -> Host.manager.modules.filter { it.category == cat && vis(it) }
+            else -> emptyList()
+        }.sortedWith(compareByDescending<Module> { UiTheme.isFav(it.name) }.thenBy { it.name.lowercase() })
+        if (mods.isNotEmpty() || cat != null || (wareSearching && q.isNotEmpty())) {
+            wareTitle?.text = if (q.isNotEmpty()) "Search modules" else wareName(tab)
+            wareSub?.text = if (q.isNotEmpty()) "${mods.size} matching modules" else wareHint(tab)
+            if (mods.isEmpty()) box.addView(label("No modules in this category yet.", 12f, dim))
+            mods.forEach { box.addView(wareRow(it)) }
+            if (selectedModuleName !in mods.map { it.name } && mods.isNotEmpty()) selectedModuleName = mods.first().name
+            fillWareDetails(mods.firstOrNull { it.name == selectedModuleName })
+        } else {
+            wareTitle?.text = wareName(tab); wareSub?.text = wareHint(tab)
+            fillWareDetails(null)
+            when (tab) {
+                "HUD" -> buildHud(box)
+                "BINDS" -> buildBinds(box)
+                "CFG" -> buildCfg(box)
+                "STYLE" -> buildStyle(box)
+                "KEYS" -> buildKeys(box)
+                "SPOTIFY" -> buildSpotify(box)
             }
-            tab == "HUD" -> buildHud(box)
-            tab == "BINDS" -> buildBinds(box)
-            tab == "CFG" -> buildCfg(box)
-            tab == "STYLE" -> buildStyle(box)
-            tab == "KEYS" -> buildKeys(box)
-            tab == "SPOTIFY" -> buildSpotify(box)
         }
-        box.alpha = 0f
-        box.animate().alpha(1f).setDuration(140).start()
+        box.alpha = 0f; box.animate().alpha(1f).setDuration(140).start()
     }
 
-    /** Every module with a switch: on = it gets a small floating button on the game screen. */
+    private fun fillWareDetails(module: Module?) {
+        val pane = wareDetailBox ?: return
+        pane.removeAllViews()
+        if (module == null) {
+            pane.addView(label("ONYX CLIENT", 17f, UiTheme.textColor).apply { typeface = Typeface.DEFAULT_BOLD })
+            pane.addView(label("Select a module to view its settings.", 11f, dim).apply { setPadding(0, dp(6), 0, dp(12)) })
+            pane.addView(label("PURPLE BLADE INTERFACE", 10f, accent))
+            return
+        }
+        val m = module
+        pane.addView(label(wareGlyph(m.category.name) + "  " + m.name, 17f, UiTheme.textColor).apply {
+            typeface = Typeface.DEFAULT_BOLD; setPadding(0, 0, 0, dp(4))
+        })
+        pane.addView(label(ModuleInfo.describe(m.name, m.settings.size), 10f, dim).apply { setPadding(0, 0, 0, dp(12)) })
+        val enabled = switchRow("Enable", m.enabled) {
+            if (m.enabled != it) m.toggle()
+            Host.save(); fillWareSide(); fillWareDetails(m)
+        }
+        enabled.setPadding(dp(8), dp(8), dp(8), dp(8))
+        enabled.background = rounded(UiTheme.withAlpha(accent, 28), 10)
+        pane.addView(enabled)
+        val details = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; setPadding(dp(8), dp(8), dp(8), dp(8))
+            background = rounded(UiTheme.withAlpha(cardBg, 245), 12)
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) }
+        }
+        val status = label(m.status().joinToString("\n"), 10f, dim)
+        moduleDetails(m, details, status)
+        pane.addView(details)
+        pane.addView(smallButton("Done") { fillWareDetails(null) }.apply {
+            (layoutParams as LinearLayout.LayoutParams).topMargin = dp(10)
+        })
+    }
+
+    /** Mobile-first binds: assign a draggable on-screen touch button to any module. */
     private fun buildBinds(box: LinearLayout) {
-        box.addView(label("Pinned modules get a small floating button on the game screen. Drag it where you like, tap it to switch the module.", 11f, dim))
+        val intro = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(12), dp(11), dp(12), dp(11))
+            background = rounded(UiTheme.withAlpha(accent, 22), 11)
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+                .apply { bottomMargin = dp(10) }
+        }
+        intro.addView(label("MOBILE QUICK BINDS", 11f, accent).apply { typeface = Typeface.DEFAULT_BOLD; letterSpacing = 0.08f })
+        intro.addView(label("Add touch buttons for Minecraft mobile. Turn a module on here to create its floating button, then drag the button anywhere on your screen. Tap it in-game to toggle that module.", 11f, dim).apply { setPadding(0, dp(5), 0, 0) })
+        box.addView(intro)
         Host.manager.modules.filter { vis(it) }
             .sortedWith(compareByDescending<Module> { UiTheme.isBound(it.name) }.thenBy { it.name.lowercase() })
-            .forEach { m -> box.addView(switchRow(m.name, UiTheme.isBound(m.name)) { setBound(m, it) }) }
+            .forEach { m ->
+                val row = LinearLayout(this).apply {
+                    gravity = Gravity.CENTER_VERTICAL
+                    setPadding(dp(12), dp(8), dp(10), dp(8))
+                    background = rounded(cardBg, 10)
+                    layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+                        .apply { bottomMargin = dp(5) }
+                }
+                val copy = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                }
+                copy.addView(label(m.name, 13f, UiTheme.textColor).apply { typeface = Typeface.DEFAULT_BOLD })
+                copy.addView(label(if (UiTheme.isBound(m.name)) "Touch button added" else "No touch button", 10f, dim))
+                row.addView(copy)
+                row.addView(Switch(this).apply {
+                    isChecked = UiTheme.isBound(m.name)
+                    tint(this)
+                    setOnCheckedChangeListener { _, on ->
+                        setBound(m, on)
+                        (copy.getChildAt(1) as? TextView)?.text = if (on) "Touch button added" else "No touch button"
+                    }
+                })
+                box.addView(row)
+            }
     }
 
 
@@ -1188,106 +1263,33 @@ class OverlayService : Service() {
 
     /** One module: name + description, a favourite star, a chevron for its settings and the on/off switch. */
     private fun wareRow(m: Module): View {
+        val selected = m.name == selectedModuleName
         val card = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
-                .apply { bottomMargin = dp(5) }
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(10), dp(10), dp(8), dp(10))
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(5) }
         }
-        val details = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            visibility = View.GONE
-            setPadding(dp(14), 0, dp(14), dp(10))
-        }
-        val statusView = label("", 12f, dim).apply { setPadding(0, dp(6), 0, 0) }
-        val refresh = { statusView.text = m.status().joinToString("\n") }
-        val tickStatus = object : Runnable {
-            override fun run() {
-                if (details.visibility == View.VISIBLE && details.isAttachedToWindow) {
-                    refresh()
-                    details.postDelayed(this, 1000)
-                }
-            }
-        }
-
-        val top = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(dp(16), dp(13), dp(8), dp(13)) }
-        val texts = LinearLayout(this).apply {
+        val text = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            addView(label(m.name, 13f, UiTheme.textColor).apply { typeface = Typeface.DEFAULT_BOLD })
+            addView(label(ModuleInfo.describe(m.name, m.settings.size), 9.5f, dim))
         }
-        texts.addView(label(m.name, 16f, UiTheme.textColor).apply { typeface = Typeface.DEFAULT_BOLD })
-        texts.addView(label(ModuleInfo.describe(m.name, m.settings.size), 11f, dim))
-
-        val star = label(if (UiTheme.isFav(m.name)) "\u2605" else "\u2606", 16f, if (UiTheme.isFav(m.name)) accent else dim).apply {
-            setPadding(dp(8), dp(2), dp(8), dp(2))
-        }
-        // Dedicated per-module settings button; opens the module's real setting controls below.
-        val settingsButton = label("\u2699", 18f, accent).apply {
-            setPadding(dp(8), dp(2), dp(8), dp(2))
-            contentDescription = "Settings for ${m.name}"
-            background = rounded(UiTheme.withAlpha(accent, 24), 7)
-        }
-
-        val knob = View(this).apply {
-            layoutParams = FrameLayout.LayoutParams(dp(16), dp(16)).apply { gravity = Gravity.CENTER_VERTICAL; leftMargin = dp(2) }
-        }
-        val track = FrameLayout(this).apply {
-            layoutParams = FrameLayout.LayoutParams(dp(38), dp(20)).apply { gravity = Gravity.CENTER }
-            addView(knob)
-        }
-        val trackBox = FrameLayout(this).apply {
-            setPadding(dp(6), dp(8), dp(6), dp(8))
-            addView(track)
-        }
-
-        var shown = !m.enabled
-        val style = {
-            val on = m.enabled
-            shown = on
-            card.background = (if (on) GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-                intArrayOf(UiTheme.withAlpha(accent, 52), UiTheme.withAlpha(cardBg, 255))) else GradientDrawable()).apply {
-                cornerRadius = dp(10).toFloat()
-                if (!on) setColor(UiTheme.withAlpha(cardBg, 255))
-                setStroke(dp(1), if (on) UiTheme.withAlpha(accent, 120) else UiTheme.withAlpha(0xFFFFFFFF.toInt(), 10))
-            }
-            track.background = rounded(if (on) accent else UiTheme.withAlpha(dim, 70), 10)
-            knob.background = rounded(if (on) onAccent() else Color.WHITE, 8, oval = true)
-            knob.animate().translationX(if (on) dp(18).toFloat() else 0f).setDuration(120).start()
-        }
-        style()
-
-        fun toggleDetails() {
-            if (details.visibility == View.GONE) {
-                details.alpha = 0f
-                details.visibility = View.VISIBLE
-                details.animate().alpha(1f).setDuration(160).start()
-                settingsButton.animate().rotation(45f).setDuration(140).start()
-                refresh()
-                details.postDelayed(tickStatus, 1000)
-            } else {
-                details.visibility = View.GONE
-                settingsButton.animate().rotation(0f).setDuration(140).start()
+        val toggle = Switch(this).apply {
+            isChecked = m.enabled; tint(this)
+            setOnCheckedChangeListener { _, on ->
+                if (m.enabled != on) m.toggle()
+                Host.save(); fillWareSide()
+                if (m.name == selectedModuleName) fillWareDetails(m)
             }
         }
-        trackBox.setOnClickListener { m.toggle(); Host.save(); style(); fillWareSide() }
-        texts.setOnClickListener { toggleDetails() }
-        settingsButton.setOnClickListener { toggleDetails() }
-        star.setOnClickListener {
-            UiTheme.toggleFav(m.name)
-            val fav = UiTheme.isFav(m.name)
-            star.text = if (fav) "\u2605" else "\u2606"
-            star.setTextColor(if (fav) accent else dim)
+        card.background = rounded(if (selected) UiTheme.withAlpha(accent, 50) else UiTheme.withAlpha(cardBg, 245), 10).also {
+            it.setStroke(if (selected) dp(1) else 0, if (selected) accent else Color.TRANSPARENT)
         }
-
-        // keeps the row in sync when the module is toggled from a floating bind button or a chat command
-        cardSyncs += { if (card.isAttachedToWindow && m.enabled != shown) style() }
-
-        top.addView(texts)
-        top.addView(star)
-        top.addView(settingsButton)
-        top.addView(trackBox)
-        card.addView(top)
-        moduleDetails(m, details, statusView)
-        card.addView(details)
+        card.addView(label(wareGlyph(m.category.name), 18f, accent).apply { setPadding(0, 0, dp(10), 0) })
+        card.addView(text); card.addView(toggle)
+        card.setOnClickListener { selectedModuleName = m.name; fillWareList() }
+        cardSyncs += { if (card.isAttachedToWindow && toggle.isChecked != m.enabled) toggle.isChecked = m.enabled }
         return card
     }
 
@@ -1859,25 +1861,88 @@ class OverlayService : Service() {
         return card
     }
 
-    /** Everything that opens under a module: bind button, favourite, its settings, reset and the live status. */
+    /** Classic inline module settings, refined with clean grouping and gentle transitions. */
     private fun moduleDetails(m: Module, details: LinearLayout, statusView: TextView) {
-        details.addView(switchRow("Floating bind button", UiTheme.isBound(m.name)) { setBound(m, it) })
-        details.addView(switchRow("\u2605 Favorite", UiTheme.isFav(m.name)) { UiTheme.toggleFav(m.name) })
-        // on/off options and id/text boxes stay visible; sliders are folded under "Advanced"
+        val quick = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(10), dp(4), dp(10), dp(4))
+            background = rounded(UiTheme.withAlpha(0xFFFFFFFF.toInt(), 8), 10)
+        }
+        quick.addView(switchRow("Floating mobile button", UiTheme.isBound(m.name)) { setBound(m, it) })
+        quick.addView(switchRow("Favorite", UiTheme.isFav(m.name)) { UiTheme.toggleFav(m.name) })
+        details.addView(quick)
+
         val (basic, extra) = m.settings.partition { it is Setting.Bool || it is Setting.Text }
-        basic.forEach { details.addView(settingRow(it)) }
-        if (extra.isNotEmpty()) {
-            val adv = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; visibility = View.GONE }
-            extra.forEach { adv.addView(settingRow(it)) }
-            details.addView(label("Advanced \u25BE", 12f, accent).apply {
-                setPadding(0, dp(8), 0, 0)
-                setOnClickListener { adv.visibility = if (adv.visibility == View.GONE) View.VISIBLE else View.GONE }
+        if (basic.isNotEmpty()) {
+            details.addView(label("SETTINGS", 10f, accent).apply {
+                typeface = Typeface.DEFAULT_BOLD
+                letterSpacing = 0.10f
+                setPadding(0, dp(10), 0, dp(4))
             })
-            details.addView(adv)
+            basic.forEach { setting ->
+                val card = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(dp(10), dp(5), dp(10), dp(5))
+                    background = rounded(UiTheme.withAlpha(0xFFFFFFFF.toInt(), 7), 9)
+                    layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+                        .apply { bottomMargin = dp(4) }
+                }
+                card.addView(settingRow(setting))
+                details.addView(card)
+            }
+        }
+        if (extra.isNotEmpty()) {
+            val advanced = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                visibility = View.GONE
+                setPadding(dp(10), dp(5), dp(10), dp(7))
+                background = rounded(UiTheme.withAlpha(0xFFFFFFFF.toInt(), 7), 9)
+            }
+            extra.forEach { setting ->
+                val card = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(dp(8), dp(5), dp(8), dp(5))
+                    layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+                        .apply { bottomMargin = dp(4) }
+                }
+                card.addView(settingRow(setting))
+                advanced.addView(card)
+            }
+            val advancedHeader = LinearLayout(this).apply {
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(10), dp(9), dp(10), dp(9))
+                background = rounded(UiTheme.withAlpha(accent, 20), 9)
+                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+                    .apply { topMargin = dp(5) }
+            }
+            advancedHeader.addView(label("ADVANCED OPTIONS", 10f, accent).apply {
+                typeface = Typeface.DEFAULT_BOLD
+                letterSpacing = 0.08f
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            })
+            val arrow = label("\u2304", 17f, accent)
+            advancedHeader.addView(arrow)
+            advancedHeader.setOnClickListener {
+                val opening = advanced.visibility == View.GONE
+                if (opening) {
+                    advanced.visibility = View.VISIBLE
+                    advanced.alpha = 0f
+                    advanced.translationY = -dp(4).toFloat()
+                    advanced.animate().alpha(1f).translationY(0f).setDuration(180)
+                        .setInterpolator(DecelerateInterpolator()).start()
+                } else {
+                    advanced.animate().alpha(0f).translationY(-dp(3).toFloat()).setDuration(140)
+                        .withEndAction { advanced.visibility = View.GONE; advanced.alpha = 1f; advanced.translationY = 0f }.start()
+                }
+                arrow.animate().rotation(if (opening) 180f else 0f).setDuration(170).start()
+            }
+            details.addView(advancedHeader)
+            details.addView(advanced)
         }
         if (m.settings.isNotEmpty()) details.addView(smallButton("Reset settings") {
             m.resetSettings(); Host.save(); rebuildPanel()
         }.apply { (layoutParams as LinearLayout.LayoutParams).topMargin = dp(8) })
+        statusView.setPadding(0, dp(8), 0, 0)
         details.addView(statusView)
     }
 

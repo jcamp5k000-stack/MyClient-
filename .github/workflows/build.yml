@@ -1,7 +1,12 @@
 name: Build APK
 on:
   push:
+  pull_request:
   workflow_dispatch:
+
+concurrency:
+  group: onyx-client-android-build
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -16,37 +21,71 @@ jobs:
           distribution: temurin
           java-version: 21
 
+      # Restore one shared debug certificate so Android recognizes each APK as an update.
+      - name: Restore stable Android debug signing key
+        id: signing-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: onyx-client-debug-signing-v1
+          restore-keys: |
+            onyx-client-debug-signing-
+
+      - name: Create signing key if this is the first build
+        run: |
+          mkdir -p "$HOME/.android"
+          if [ ! -f "$HOME/.android/debug.keystore" ]; then
+            keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          fi
+          echo "ONYX_VERSION_CODE=$((GITHUB_RUN_NUMBER + 1000))" >> "$GITHUB_ENV"
       - name: Install Android SDK packages
         run: |
           SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           yes | "$SDKM" --licenses > /dev/null || true
           "$SDKM" --install "platforms;android-36" "build-tools;36.0.0" "platform-tools"
 
-      - name: Extract Android project
+      - name: Locate Android project
+        id: project
         run: |
-          ZIP_FILE="$(ls -1 *.zip 2>/dev/null | sort -V | tail -n 1)"
-          if [ -z "$ZIP_FILE" ]; then
-            echo "ERROR: no .zip file found in the repository root."
-            exit 1
-          fi
-          echo "Using $ZIP_FILE"
-          mkdir -p extracted
-          unzip -q "$ZIP_FILE" -d extracted
-          if [ ! -f extracted/DonutClient/settings.gradle.kts ]; then
-            echo "ERROR: Android Gradle project not found inside the ZIP."
-            find extracted -maxdepth 4 -type f | head -50
-            exit 1
+          if [ -f android-source/DonutClient/settings.gradle.kts ]; then
+            echo "dir=android-source/DonutClient" >> "$GITHUB_OUTPUT"
+          else
+            ZIP_FILE="$(ls -1 *.zip 2>/dev/null | sort -V | tail -n 1)"
+            if [ -z "$ZIP_FILE" ]; then
+              echo "ERROR: Android project and root ZIP were not found."
+              exit 1
+            fi
+            mkdir -p extracted
+            unzip -q "$ZIP_FILE" -d extracted
+            if [ ! -f extracted/DonutClient/settings.gradle.kts ]; then
+              echo "ERROR: Android Gradle project not found inside the ZIP."
+              find extracted -maxdepth 4 -type f | head -50
+              exit 1
+            fi
+            echo "dir=extracted/DonutClient" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Build debug APK
-        working-directory: extracted/DonutClient
+        working-directory: ${{ steps.project.outputs.dir }}
         run: |
           chmod +x gradlew
           ./gradlew :app:assembleDebug --stacktrace
+
+      - name: Verify APK package and signing certificate
+        working-directory: ${{ steps.project.outputs.dir }}
+        run: |
+          APK="$(find app/build/outputs/apk/debug -name '*.apk' -print -quit)"
+          if [ -z "$APK" ]; then
+            echo "ERROR: APK was not produced."
+            exit 1
+          fi
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK"
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" | grep -E "package:|application-label:"
+          echo "Stable debug signing cache hit: ${{ steps.signing-cache.outputs.cache-hit }}"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         if: always()
         with:
           name: DonutClient-build
-          path: extracted/DonutClient/app/build/outputs/apk/debug/*.apk
+          path: ${{ steps.project.outputs.dir }}/app/build/outputs/apk/debug/*.apk
