@@ -16,7 +16,7 @@ android {
         applicationId = "dev.myclient.app"
         minSdk = 28
         targetSdk = 35
-        versionCode = 95
+        versionCode = System.getenv("ONYX_VERSION_CODE")?.toIntOrNull() ?: 96
         versionName = "8.11"
     }
 
