@@ -167,81 +167,174 @@ class MainActivity : ComponentActivity() {
         val account = Host.account
         val owner = License.isOwner(this@MainActivity)
         var page by remember { mutableStateOf(0) }
-        val tabs = listOf("\u25B6" to "Play", "\u25D0" to "Look", "\u25A6" to "Library") +
-            (if (owner) listOf("\u26BF" to "Keys") else emptyList())
+        val tabs = listOf("\\u25B6" to "Play", "\\u25D0" to "Look", "\\u25A6" to "Library") +
+            (if (owner) listOf("\\u26BF" to "Keys") else emptyList())
         val dim = MaterialTheme.colorScheme.onSurfaceVariant
+        val accent = MaterialTheme.colorScheme.primary
+        val surface = MaterialTheme.colorScheme.surfaceVariant
 
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.ic_logo), null,
-                    Modifier.size(36.dp))
-                Column(Modifier.weight(1f)) {
-                    Text("Onyx Client", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
-                        color = if (UiTheme.animated) rgbColor() else MaterialTheme.colorScheme.onSurface)
+            // ONYX header
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Box(
+                    Modifier.size(46.dp).background(accent.copy(alpha = 0.16f), RoundedCornerShape(16.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    androidx.compose.foundation.Image(
+                        androidx.compose.ui.res.painterResource(R.drawable.ic_logo), null,
+                        Modifier.size(34.dp)
+                    )
                 }
-                val state = if (running) MaterialTheme.colorScheme.primary else dim
-                Row(Modifier.background(state.copy(alpha = 0.14f), RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Box(Modifier.size(8.dp).background(state, RoundedCornerShape(50)))
-                    Text(if (running) "Running" else "Stopped", style = MaterialTheme.typography.labelMedium, color = state)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                    Text("ONYX CLIENT", style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.ExtraBold, letterSpacing = androidx.compose.ui.unit.sp(1.2f),
+                        color = if (UiTheme.animated) rgbColor() else MaterialTheme.colorScheme.onSurface)
+                    Text("BEDROCK • MOBILE", style = MaterialTheme.typography.labelSmall,
+                        color = dim, letterSpacing = androidx.compose.ui.unit.sp(1.4f))
+                }
+                Row(
+                    Modifier.background(if (running) accent.copy(alpha = 0.16f) else surface,
+                        RoundedCornerShape(50)).padding(horizontal = 13.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(7.dp)
+                ) {
+                    Box(Modifier.size(8.dp).background(if (running) accent else dim, RoundedCornerShape(50)))
+                    Text(if (running) "RUNNING" else "STOPPED",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = if (running) accent else dim)
                 }
             }
 
             LazyColumn(
                 Modifier.weight(1f).fillMaxWidth(),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 4.dp, bottom = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 when (page) {
                     0 -> {
                         item {
-                            Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), colors = cardColors()) {
-                                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Card(
+                                Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(26.dp),
+                                colors = cardColors()
+                            ) {
+                                Column(
+                                    Modifier.padding(20.dp),
+                                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                                ) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
                                         Column(Modifier.weight(1f)) {
-                                            Text("Minecraft account", style = MaterialTheme.typography.bodySmall, color = dim)
-                                            Text(account?.let { it.mcChain.displayName } ?: "Not signed in", style = MaterialTheme.typography.titleMedium)
+                                            Text("RELAY CONTROL", style = MaterialTheme.typography.labelMedium,
+                                                color = accent, fontWeight = FontWeight.Bold,
+                                                letterSpacing = androidx.compose.ui.unit.sp(1.5f))
+                                            Text("Connect to a server", style = MaterialTheme.typography.headlineSmall,
+                                                fontWeight = FontWeight.Bold)
                                         }
-                                        if (account == null) TextButton(onClick = { signIn() }) { Text("Sign in") }
-                                        else TextButton(onClick = { SessionStore.signOut(this@MainActivity, Host.accountFile); Host.account = null }) { Text("Sign out") }
+                                        Text(if (running) "● LIVE" else "○ IDLE",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = if (running) accent else dim)
                                     }
-                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        OutlinedTextField(host, { host = it }, label = { Text("Server address") },
-                                            modifier = Modifier.weight(1f), singleLine = true, shape = RoundedCornerShape(14.dp))
-                                        OutlinedTextField(port, { port = it }, label = { Text("Port") },
-                                            modifier = Modifier.width(92.dp), singleLine = true, shape = RoundedCornerShape(14.dp))
+                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                        OutlinedTextField(
+                                            value = host, onValueChange = { host = it },
+                                            label = { Text("Server address") },
+                                            modifier = Modifier.weight(1f), singleLine = true,
+                                            shape = RoundedCornerShape(16.dp)
+                                        )
+                                        OutlinedTextField(
+                                            value = port, onValueChange = { port = it.filter(Char::isDigit).take(5) },
+                                            label = { Text("Port") },
+                                            modifier = Modifier.width(104.dp), singleLine = true,
+                                            shape = RoundedCornerShape(16.dp)
+                                        )
                                     }
                                     val doStart = { asOfficial: Boolean ->
-                                        // "play.example.net:19133" in the address box works too
-                                        var h = host.trim(); var pt = port
-                                        if (h.count { it == ':' } == 1) { pt = h.substringAfter(':'); h = h.substringBefore(':') }
-                                        host = h; port = pt; UiTheme.saveServer(h, pt); UiTheme.rememberServer(h, pt)
+                                        var h = host.trim()
+                                        var pt = port
+                                        if (h.count { it == ':' } == 1) {
+                                            pt = h.substringAfter(':')
+                                            h = h.substringBefore(':')
+                                        }
+                                        host = h
+                                        port = pt
+                                        UiTheme.saveServer(h, pt)
+                                        UiTheme.rememberServer(h, pt)
                                         Host.setOfficial(asOfficial || Host.keyless)
                                         thread { Host.relay.start(19132, h, pt.trim().toIntOrNull() ?: 19132) }
                                         running = true
                                     }
                                     Button(
-                                        modifier = Modifier.fillMaxWidth().height(60.dp),
+                                        modifier = Modifier.fillMaxWidth().height(58.dp),
                                         shape = RoundedCornerShape(18.dp),
                                         enabled = running || (account != null && host.isNotBlank()),
                                         onClick = {
-                                            if (running) { Host.relay.stop(); running = false; return@Button }
+                                            if (running) {
+                                                Host.relay.stop()
+                                                running = false
+                                                return@Button
+                                            }
                                             if (!Host.keyless && !License.isValid(this@MainActivity)) return@Button
                                             doStart(false)
                                         }
-                                    ) { Text(if (running) "Stop" else if (Host.keyless) "Connect (Official)" else "Start relay") }
+                                    ) {
+                                        Text(if (running) "STOP RELAY" else if (Host.keyless) "CONNECT OFFICIAL" else "START RELAY",
+                                            fontWeight = FontWeight.Bold, letterSpacing = androidx.compose.ui.unit.sp(1f))
+                                    }
                                     if (!running && !Host.keyless) {
                                         OutlinedButton(
-                                            modifier = Modifier.fillMaxWidth(),
+                                            modifier = Modifier.fillMaxWidth().height(50.dp),
                                             enabled = account != null && host.isNotBlank(),
+                                            shape = RoundedCornerShape(16.dp),
                                             onClick = { if (License.isValid(this@MainActivity)) doStart(true) }
-                                        ) { Text("Connect Official (FPS options only)") }
+                                        ) { Text("Connect Official • FPS options only") }
                                     }
-                                    Text("In Minecraft, join 127.0.0.1 port 19132.", style = MaterialTheme.typography.bodySmall, color = dim)
-                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        OutlinedButton(onClick = { startOverlay() }) { Text("Show menu") }
-                                        OutlinedButton(onClick = { stopOverlay() }) { Text("Hide") }
+                                    Text("In Minecraft, add a server using this local address:",
+                                        style = MaterialTheme.typography.bodySmall, color = dim)
+                                    Row(
+                                        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background,
+                                            RoundedCornerShape(14.dp)).padding(horizontal = 14.dp, vertical = 12.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Column(Modifier.weight(1f)) {
+                                            Text("127.0.0.1", fontWeight = FontWeight.Bold)
+                                            Text("Port 19132", style = MaterialTheme.typography.bodySmall, color = dim)
+                                        }
+                                        TextButton(onClick = { GenCopyLocal.copy(this@MainActivity, "127.0.0.1:19132") }) {
+                                            Text("COPY")
+                                        }
+                                    }
+                                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                        OutlinedButton(
+                                            modifier = Modifier.weight(1f),
+                                            shape = RoundedCornerShape(15.dp),
+                                            onClick = { startOverlay() }
+                                        ) { Text("SHOW MENU") }
+                                        OutlinedButton(
+                                            modifier = Modifier.weight(1f),
+                                            shape = RoundedCornerShape(15.dp),
+                                            onClick = { stopOverlay() }
+                                        ) { Text("HIDE MENU") }
+                                    }
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Text("Minecraft account", style = MaterialTheme.typography.bodySmall,
+                                            color = dim, modifier = Modifier.weight(1f))
+                                        Text(account?.mcChain?.displayName ?: "Not signed in",
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            fontWeight = FontWeight.SemiBold)
+                                        Spacer(Modifier.width(8.dp))
+                                        if (account == null) {
+                                            TextButton(onClick = { signIn() }) { Text("SIGN IN") }
+                                        } else {
+                                            TextButton(onClick = {
+                                                SessionStore.signOut(this@MainActivity, Host.accountFile)
+                                                Host.account = null
+                                            }) { Text("SIGN OUT") }
+                                        }
                                     }
                                 }
                             }
@@ -250,13 +343,28 @@ class MainActivity : ComponentActivity() {
                         item { OverlayStatusCard() }
                         item {
                             val lic = remember { License.check(this@MainActivity, License.saved(this@MainActivity)) }
-                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                Text("Key: ${lic.name} (expires: ${lic.expiry})", Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = dim)
-                                TextButton(onClick = onRemoveKey) { Text("Remove") }
+                            Row(
+                                Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(Modifier.weight(1f)) {
+                                    Text("LICENSE", style = MaterialTheme.typography.labelSmall,
+                                        color = accent, fontWeight = FontWeight.Bold)
+                                    Text("${lic.name} • Expires: ${lic.expiry}",
+                                        style = MaterialTheme.typography.bodySmall, color = dim)
+                                }
+                                TextButton(onClick = onRemoveKey) { Text("REMOVE KEY") }
                             }
                         }
-                        item { Text("Log", style = MaterialTheme.typography.titleMedium) }
-                        items(Host.logLines) { Text(it, style = MaterialTheme.typography.bodySmall, color = dim) }
+                        item {
+                            Text("ACTIVITY LOG", style = MaterialTheme.typography.labelLarge,
+                                color = accent, fontWeight = FontWeight.Bold,
+                                letterSpacing = androidx.compose.ui.unit.sp(1.2f))
+                        }
+                        items(Host.logLines) { line ->
+                            Text(line, Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+                                style = MaterialTheme.typography.bodySmall, color = dim)
+                        }
                     }
                     1 -> {
                         item { PrivacyCard() }
@@ -275,10 +383,12 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
-            NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceVariant) {
+            NavigationBar(containerColor = surface) {
                 tabs.forEachIndexed { i, tab ->
-                    NavigationBarItem(selected = page == i, onClick = { page = i },
-                        icon = { Text(tab.first) }, label = { Text(tab.second) })
+                    NavigationBarItem(
+                        selected = page == i, onClick = { page = i },
+                        icon = { Text(tab.first) }, label = { Text(tab.second) }
+                    )
                 }
             }
         }
