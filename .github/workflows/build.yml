@@ -46,7 +46,7 @@ jobs:
             extracted/DonutClient/app/src/main/kotlin/dev/myclient/app/MainActivity.kt; do
             if [ -f "$f" ]; then
               echo "===== $f ====="
-              sed -n '1,280p' "$f"
+              sed -n '250,700p' "$f"
             else
               echo "MISSING: $f"
             fi
