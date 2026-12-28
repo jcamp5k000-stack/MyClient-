@@ -158,16 +158,6 @@ class MainActivity : ComponentActivity() {
 
     // ------------------------------------------------------------------ main screen
 
-    private val servers = listOf(
-        "DonutSMP" to "donutsmp.net",
-        "The Hive" to "geo.hivebedrock.network",
-        "CubeCraft" to "mco.cubecraft.net",
-        "Lifeboat" to "mco.lbsg.net",
-        "Galaxite" to "play.galaxite.net",
-        "NetherGames" to "play.nethergames.org",
-        "Zeqa" to "zeqa.net",
-    )
-
     @Composable
     private fun Screen(onRemoveKey: () -> Unit = {}) {
         val ver = UiTheme.version
@@ -221,22 +211,6 @@ class MainActivity : ComponentActivity() {
                                             modifier = Modifier.weight(1f), singleLine = true, shape = RoundedCornerShape(14.dp))
                                         OutlinedTextField(port, { port = it }, label = { Text("Port") },
                                             modifier = Modifier.width(92.dp), singleLine = true, shape = RoundedCornerShape(14.dp))
-                                    }
-                                    val recent = remember(running) { UiTheme.recentServers() }
-                                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        servers.forEach { (name, address) ->
-                                            AssistChip(onClick = { host = address; port = "19132" }, label = { Text(name) })
-                                        }
-                                    }
-                                    if (recent.any { r -> servers.none { r.startsWith(it.second + ":") } }) {
-                                        Text("Recent", style = MaterialTheme.typography.bodySmall, color = dim)
-                                        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                            recent.filter { r -> servers.none { r.startsWith(it.second + ":") } }.forEach { r ->
-                                                AssistChip(onClick = {
-                                                    host = r.substringBeforeLast(':'); port = r.substringAfterLast(':', "19132")
-                                                }, label = { Text(r) })
-                                            }
-                                        }
                                     }
                                     val doStart = { asOfficial: Boolean ->
                                         // "play.example.net:19133" in the address box works too
