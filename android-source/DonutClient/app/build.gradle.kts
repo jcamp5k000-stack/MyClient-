@@ -26,12 +26,6 @@ android {
     // reads from repository secrets (see .github/workflows/release.yml). Never commit that key file.
     val releaseKeystore: String? = System.getenv("RELEASE_KEYSTORE")
     signingConfigs {
-        getByName("debug") {
-            storeFile = file("debug.keystore")
-            storePassword = "android"
-            keyAlias = "androiddebugkey"
-            keyPassword = "android"
-        }
         if (releaseKeystore != null) {
             create("release") {
                 storeFile = file(releaseKeystore)
