@@ -322,7 +322,7 @@ class RakRelay(
 
         init {
             packetHandler = object : BedrockPacketHandler {
-                override fun onDisconnect(reason: String) {
+                override fun onDisconnect(reason: CharSequence) {
                     if (up !== this@UpSession) return   // an old session must not kick the new one
                     log("Server disconnected: $reason")
                     dev.myclient.core.StorageIndex.saveLast()
