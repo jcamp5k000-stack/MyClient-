@@ -191,10 +191,10 @@ class MainActivity : ComponentActivity() {
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                     Text("ONYX CLIENT", style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.ExtraBold, letterSpacing = androidx.compose.ui.unit.sp(1.2f),
+                        fontWeight = FontWeight.ExtraBold,
                         color = if (UiTheme.animated) rgbColor() else MaterialTheme.colorScheme.onSurface)
                     Text("BEDROCK • MOBILE", style = MaterialTheme.typography.labelSmall,
-                        color = dim, letterSpacing = androidx.compose.ui.unit.sp(1.4f))
+                        color = dim,)
                 }
                 Row(
                     Modifier.background(if (running) accent.copy(alpha = 0.16f) else surface,
@@ -230,8 +230,7 @@ class MainActivity : ComponentActivity() {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Column(Modifier.weight(1f)) {
                                             Text("RELAY CONTROL", style = MaterialTheme.typography.labelMedium,
-                                                color = accent, fontWeight = FontWeight.Bold,
-                                                letterSpacing = androidx.compose.ui.unit.sp(1.5f))
+                                                color = accent, fontWeight = FontWeight.Bold,)
                                             Text("Connect to a server", style = MaterialTheme.typography.headlineSmall,
                                                 fontWeight = FontWeight.Bold)
                                         }
@@ -283,7 +282,7 @@ class MainActivity : ComponentActivity() {
                                         }
                                     ) {
                                         Text(if (running) "STOP RELAY" else if (Host.keyless) "CONNECT OFFICIAL" else "START RELAY",
-                                            fontWeight = FontWeight.Bold, letterSpacing = androidx.compose.ui.unit.sp(1f))
+                                            fontWeight = FontWeight.Bold,)
                                     }
                                     if (!running && !Host.keyless) {
                                         OutlinedButton(
@@ -304,7 +303,10 @@ class MainActivity : ComponentActivity() {
                                             Text("127.0.0.1", fontWeight = FontWeight.Bold)
                                             Text("Port 19132", style = MaterialTheme.typography.bodySmall, color = dim)
                                         }
-                                        TextButton(onClick = { GenCopyLocal.copy(this@MainActivity, "127.0.0.1:19132") }) {
+                                        TextButton(onClick = {
+                                            val clipboard = getSystemService(android.content.ClipboardManager::class.java)
+                                            clipboard?.setPrimaryClip(android.content.ClipData.newPlainText("Onyx local server", "127.0.0.1:19132"))
+                                        }) {
                                             Text("COPY")
                                         }
                                     }
@@ -358,8 +360,7 @@ class MainActivity : ComponentActivity() {
                         }
                         item {
                             Text("ACTIVITY LOG", style = MaterialTheme.typography.labelLarge,
-                                color = accent, fontWeight = FontWeight.Bold,
-                                letterSpacing = androidx.compose.ui.unit.sp(1.2f))
+                                color = accent, fontWeight = FontWeight.Bold,)
                         }
                         items(Host.logLines) { line ->
                             Text(line, Modifier.fillMaxWidth().padding(horizontal = 4.dp),
