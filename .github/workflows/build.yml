@@ -46,6 +46,8 @@ jobs:
             extracted/DonutClient/app/src/main/kotlin/dev/myclient/app/MainActivity.kt; do
             if [ -f "$f" ]; then
               echo "===== $f ====="
+              grep -nE 'class DownSession|override fun onPacket|forwardRaw|handleLogin|connectUpstream|onNetworkSettings|onHandshake|fun start|fun stop|bind\(' "$f" || true
+              sed -n '1,250p' "$f"
               sed -n '250,700p' "$f"
             else
               echo "MISSING: $f"
