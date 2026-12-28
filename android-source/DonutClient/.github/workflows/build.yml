@@ -1,7 +1,10 @@
-name: Build APK
+name: Build signed Onyx update APK
 on:
   push:
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -12,7 +15,6 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      # The runner already has the Android SDK; android-actions/setup-android was failing on its sdkmanager.
       - name: Install Android SDK packages
         run: |
           SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
@@ -20,9 +22,27 @@ jobs:
           "$SDKM" --install "platforms;android-36" "build-tools;36.0.0" "platform-tools"
       - uses: gradle/actions/setup-gradle@v4
       - run: chmod +x gradlew
-      - run: ./gradlew :core:test :app:assembleDebug --stacktrace
-      - uses: actions/upload-artifact@v4
-        if: always()
+      - name: Check the stable signing key exists
+        env:
+          KS: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KS" ]; then
+            echo "::error::The stable signing key is missing. Add RELEASE_KEYSTORE_BASE64, RELEASE_STORE_PASSWORD, RELEASE_KEY_ALIAS and RELEASE_KEY_PASSWORD under Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+      - name: Decode stable signing key
+        run: echo "${{ secrets.RELEASE_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/onyx-release.jks"
+      - name: Build signed update APK
+        env:
+          RELEASE_KEYSTORE: ${{ runner.temp }}/onyx-release.jks
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+          ONYX_VERSION_CODE: ${{ github.run_number + 97 }}
+        run: ./gradlew :core:test :app:assembleRelease --stacktrace
+      - name: Publish APK artifact
+        uses: actions/upload-artifact@v4
         with:
-          name: DonutClient-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          name: OnyxClient-8.12-update
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
