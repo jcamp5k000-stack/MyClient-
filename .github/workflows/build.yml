@@ -50,17 +50,3 @@ jobs:
         with:
           name: DonutClient-build
           path: extracted/DonutClient/app/build/outputs/apk/debug/*.apk
- | while IFS= read -r f; do echo "===== $f ====="; sed -n '1,300p' "$f"; done
-
-      - name: Build debug APK
-        working-directory: extracted/DonutClient
-        run: |
-          chmod +x gradlew
-          ./gradlew :app:assembleDebug --stacktrace
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: DonutClient-build
-          path: extracted/DonutClient/app/build/outputs/apk/debug/*.apk
