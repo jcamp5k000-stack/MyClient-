@@ -952,9 +952,10 @@ class OverlayService : Service() {
         if (wareSide == null) return
         setPanelFocusable(false)
         val owner = License.isOwner(this)
-        val pages = listOf("HUD", "CFG", "STYLE", "BINDS", "SPOTIFY") + (if (owner) listOf("KEYS") else emptyList())
+        val pages = listOf("HUD", "CFG", "STYLE") + (if (owner) listOf("KEYS") else emptyList())
+        val settingsChildren = listOf("BINDS", "SPOTIFY")
         if (tab == "KEYS" && !owner) tab = Category.COMBAT.name
-        if (tab != "STYLE" && tab !in pages && Category.values().none { it.name == tab }) tab = Category.COMBAT.name
+        if (tab !in pages && tab !in settingsChildren && Category.values().none { it.name == tab }) tab = Category.COMBAT.name
 
         if (Official.active && Category.values().firstOrNull { it.name == tab }?.let { c -> Host.manager.modules.none { it.category == c && vis(it) } } == true) tab = Category.PERF.name
         fillWareSide(pages)
@@ -977,8 +978,8 @@ class OverlayService : Service() {
         for (p in pages) {
             side.addView(wareNav(p))
             if (p == "STYLE") {
-                side.addView(wareSubNav("SPOTIFY"))
                 side.addView(wareSubNav("BINDS"))
+                side.addView(wareSubNav("SPOTIFY"))
             }
         }
         val on = Host.manager.modules.count { it.enabled }
