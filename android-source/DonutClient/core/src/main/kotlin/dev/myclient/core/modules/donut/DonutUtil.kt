@@ -18,7 +18,7 @@ internal fun actionBar(ctx: ClientContext, text: String, stayTicks: Int = 40) {
 internal fun bigTitle(ctx: ClientContext, text: String, stayTicks: Int = 50) {
     ctx.sendToClient(SetTitlePacket().apply {
         type = SetTitlePacket.Type.TITLE
-        this.text = text
+        setText(text)
         fadeInTime = 2; stayTime = stayTicks; fadeOutTime = 10
         xuid = ""; platformOnlineId = ""
     })
