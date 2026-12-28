@@ -81,7 +81,7 @@ class OverlayService : Service() {
     private var scrollLp: LinearLayout.LayoutParams? = null
     private var tabsRow: LinearLayout? = null
     private var listBox: LinearLayout? = null
-    private var tab = "COMBAT"
+    private var tab = "RENDER"
     private var panelX = -1
     private var panelY = -1
     private var passThrough = false
@@ -816,7 +816,7 @@ class OverlayService : Service() {
     private var wareSub: TextView? = null
     private var wareSearchHolder: LinearLayout? = null
     private var wareDetailBox: LinearLayout? = null
-    private var selectedModuleName: String = ""
+    private var selectedModuleName: String = "ESP"
     private var wareSearching = false
     private val wareSearchRefresh = Runnable { fillWareList() }
 
