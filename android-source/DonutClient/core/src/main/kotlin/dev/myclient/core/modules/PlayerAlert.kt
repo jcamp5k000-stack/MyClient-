@@ -48,7 +48,7 @@ class PlayerAlert : Module("PlayerAlert", Category.CHAT) {
         val dist = sqrt(dx * dx + dy * dy + dz * dz).toInt()
         context.sendToClient(SetTitlePacket().apply {
             type = SetTitlePacket.Type.ACTIONBAR
-            text = "\u00a7c$name \u00a77is ${dist}m away"
+            setText("\u00a7c$name \u00a77is ${dist}m away")
             fadeInTime = 0; stayTime = 60; fadeOutTime = 10
             xuid = ""; platformOnlineId = ""
         })
