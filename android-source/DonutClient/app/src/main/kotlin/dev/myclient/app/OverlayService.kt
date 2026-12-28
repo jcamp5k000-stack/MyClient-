@@ -952,7 +952,7 @@ class OverlayService : Service() {
         if (wareSide == null) return
         setPanelFocusable(false)
         val owner = License.isOwner(this)
-        val pages = listOf("HUD", "BINDS", "CFG", "STYLE", "SPOTIFY") + (if (owner) listOf("KEYS") else emptyList())
+        val pages = listOf("HUD", "CFG", "STYLE", "BINDS", "SPOTIFY") + (if (owner) listOf("KEYS") else emptyList())
         if (tab == "KEYS" && !owner) tab = Category.COMBAT.name
         if (tab != "STYLE" && tab !in pages && Category.values().none { it.name == tab }) tab = Category.COMBAT.name
 
@@ -969,12 +969,18 @@ class OverlayService : Service() {
     /** Rebuilds only the sidebar (page buttons + on-counts + header line). Called when a module is switched. */
     private fun fillWareSide(pagesIn: List<String>? = null) {
         val side = wareSide ?: return
-        val pages = pagesIn ?: (listOf("HUD", "BINDS", "CFG", "STYLE", "SPOTIFY") + (if (License.isOwner(this)) listOf("KEYS") else emptyList()))
+        val pages = pagesIn ?: (listOf("HUD", "CFG", "STYLE") + (if (License.isOwner(this)) listOf("KEYS") else emptyList()))
         side.removeAllViews()
         side.addView(wareSection("FEATURES"))
         for (c in Category.values()) if (Host.manager.modules.any { it.category == c && vis(it) }) side.addView(wareNav(c.name))
         side.addView(wareSection("CLIENT"))
-        for (p in pages) side.addView(wareNav(p))
+        for (p in pages) {
+            side.addView(wareNav(p))
+            if (p == "STYLE") {
+                side.addView(wareSubNav("SPOTIFY"))
+                side.addView(wareSubNav("BINDS"))
+            }
+        }
         val on = Host.manager.modules.count { it.enabled }
         wareVer?.text = "v" + appVersion() + "  \u00B7  " + on + " on"
     }
@@ -1019,6 +1025,18 @@ class OverlayService : Service() {
             background = if (count > 0) rounded(UiTheme.withAlpha(accent, 70), 6) else null
         })
         return row
+    }
+
+    /** Nested Settings destinations for Spotify controls and mobile touch binds. */
+    private fun wareSubNav(n: String): View = label(
+        (if (n == "SPOTIFY") "\u266B  " else "\u2318  ") + wareName(n),
+        11f, if (tab == n) accent else dim
+    ).apply {
+        setPadding(dp(34), dp(7), dp(6), dp(7))
+        background = if (tab == n) rounded(UiTheme.withAlpha(accent, 24), 7) else null
+        layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+            .apply { bottomMargin = dp(1) }
+        setOnClickListener { tab = n; wareSearching = false; search = ""; render(); scroll?.scrollTo(0, 0) }
     }
 
     /** Title, subtitle and the list of the current page (also called while you type in the search box). */
