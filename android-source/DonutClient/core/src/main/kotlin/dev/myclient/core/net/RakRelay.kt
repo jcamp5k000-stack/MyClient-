@@ -29,8 +29,8 @@ import org.cloudburstmc.protocol.bedrock.netty.BedrockPacketWrapper
 import org.cloudburstmc.protocol.bedrock.netty.initializer.BedrockChannelInitializer
 import org.cloudburstmc.protocol.bedrock.packet.*
 import org.cloudburstmc.protocol.bedrock.util.EncryptionUtils
-import org.cloudburstmc.protocol.bedrock.definition.NamedDefinition
-import org.cloudburstmc.protocol.bedrock.definition.SimpleDefinitionRegistry
+import org.cloudburstmc.protocol.common.NamedDefinition
+import org.cloudburstmc.protocol.common.SimpleDefinitionRegistry
 import org.jose4j.json.JsonUtil
 import org.jose4j.json.internal.json_simple.JSONObject
 import org.jose4j.jws.JsonWebSignature
@@ -193,7 +193,7 @@ class RakRelay(
 
         init {
             packetHandler = object : BedrockPacketHandler {
-                override fun onDisconnect(reason: String) {
+                override fun onDisconnect(reason: CharSequence) {
                     log("Game client disconnected: $reason")
                     dev.myclient.core.StorageIndex.saveLast()
                     runCatching { up?.disconnect() }
@@ -445,6 +445,6 @@ class RakRelay(
 }
 
 private class CameraPresetDefinition(private val id: String, private val rid: Int) : NamedDefinition {
-    override fun identifier(): String = id
-    override fun runtimeId(): Int = rid
+    override fun getIdentifier(): String = id
+    override fun getRuntimeId(): Int = rid
 }
