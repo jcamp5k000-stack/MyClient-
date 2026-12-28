@@ -45,6 +45,7 @@ object UiTheme {
             applyJavaClientOnce()
             applyBladeOnce()
             applyProOnce()
+            applyOnyxBladeOnce()
         }
     }
 
@@ -60,6 +61,22 @@ object UiTheme {
         prefs?.edit()?.putInt("uiVer", 19)?.apply()
     }
 
+    /** v74: force the approved Onyx purple sidebar GUI on existing installs once. */
+    private fun applyOnyxBladeOnce() {
+        if ((prefs?.getInt("uiVer", 0) ?: 0) >= 20) return
+        meteorGui = false
+        wareGui = true
+        columns = false
+        autoFit = true
+        corner = 18
+        panelOpacity = 98
+        outlineW = 1
+        accentLine = true
+        colors(0xFF9B72FFL, 0xFF090B16L, 0xFF17172AL, 0xFFF5F3FFL, 0xFFA9A4C4L)
+        snowPanel = false; snowScreen = false; snowApp = false
+        lights = false; lightsScreen = false; sprinkles = false; shimmer = false; goldMode = false
+        prefs?.edit()?.putInt("uiVer", 20)?.apply()
+    }
     /** v70: use the Blade preset as the default CSGO-cheat-style GUI without overwriting later user choices. */
     private fun applyBladeOnce() {
         if ((prefs?.getInt("uiVer", 0) ?: 0) >= 17) return
