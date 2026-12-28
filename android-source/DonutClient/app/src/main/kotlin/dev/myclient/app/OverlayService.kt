@@ -117,6 +117,10 @@ class OverlayService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             "toggle" -> toggleMenu()
+            "show" -> {
+                if (panel == null) showPanel()
+                else if (passThrough) setPassThrough(false)
+            }
             "stop" -> stopSelf()
         }
         return START_STICKY
