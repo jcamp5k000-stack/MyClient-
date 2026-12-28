@@ -1056,12 +1056,45 @@ class OverlayService : Service() {
         box.animate().alpha(1f).setDuration(140).start()
     }
 
-    /** Every module with a switch: on = it gets a small floating button on the game screen. */
+    /** Mobile-first binds: assign a draggable on-screen touch button to any module. */
     private fun buildBinds(box: LinearLayout) {
-        box.addView(label("Pinned modules get a small floating button on the game screen. Drag it where you like, tap it to switch the module.", 11f, dim))
+        val intro = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(12), dp(11), dp(12), dp(11))
+            background = rounded(UiTheme.withAlpha(accent, 22), 11)
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+                .apply { bottomMargin = dp(10) }
+        }
+        intro.addView(label("MOBILE QUICK BINDS", 11f, accent).apply { typeface = Typeface.DEFAULT_BOLD; letterSpacing = 0.08f })
+        intro.addView(label("Add touch buttons for Minecraft mobile. Turn a module on here to create its floating button, then drag the button anywhere on your screen. Tap it in-game to toggle that module.", 11f, dim).apply { setPadding(0, dp(5), 0, 0) })
+        box.addView(intro)
         Host.manager.modules.filter { vis(it) }
             .sortedWith(compareByDescending<Module> { UiTheme.isBound(it.name) }.thenBy { it.name.lowercase() })
-            .forEach { m -> box.addView(switchRow(m.name, UiTheme.isBound(m.name)) { setBound(m, it) }) }
+            .forEach { m ->
+                val row = LinearLayout(this).apply {
+                    gravity = Gravity.CENTER_VERTICAL
+                    setPadding(dp(12), dp(8), dp(10), dp(8))
+                    background = rounded(cardBg, 10)
+                    layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+                        .apply { bottomMargin = dp(5) }
+                }
+                val copy = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                }
+                copy.addView(label(m.name, 13f, UiTheme.textColor).apply { typeface = Typeface.DEFAULT_BOLD })
+                copy.addView(label(if (UiTheme.isBound(m.name)) "Touch button added" else "No touch button", 10f, dim))
+                row.addView(copy)
+                row.addView(Switch(this).apply {
+                    isChecked = UiTheme.isBound(m.name)
+                    tint(this)
+                    setOnCheckedChangeListener { _, on ->
+                        setBound(m, on)
+                        (copy.getChildAt(1) as? TextView)?.text = if (on) "Touch button added" else "No touch button"
+                    }
+                })
+                box.addView(row)
+            }
     }
 
 
@@ -1256,16 +1289,26 @@ class OverlayService : Service() {
         style()
 
         fun toggleDetails() {
-            if (details.visibility == View.GONE) {
-                details.alpha = 0f
+            val opening = details.visibility == View.GONE
+            details.animate().cancel()
+            if (opening) {
                 details.visibility = View.VISIBLE
-                details.animate().alpha(1f).setDuration(160).start()
-                settingsButton.animate().rotation(45f).setDuration(140).start()
+                details.alpha = 0f
+                details.translationY = -dp(5).toFloat()
+                details.animate().alpha(1f).translationY(0f).setDuration(190)
+                    .setInterpolator(DecelerateInterpolator()).start()
+                settingsButton.animate().rotation(90f).setDuration(190).start()
                 refresh()
                 details.postDelayed(tickStatus, 1000)
             } else {
-                details.visibility = View.GONE
-                settingsButton.animate().rotation(0f).setDuration(140).start()
+                details.animate().alpha(0f).translationY(-dp(4).toFloat()).setDuration(150)
+                    .withEndAction {
+                        details.visibility = View.GONE
+                        details.alpha = 1f
+                        details.translationY = 0f
+                    }.start()
+                settingsButton.animate().rotation(0f).setDuration(170).start()
+                details.removeCallbacks(tickStatus)
             }
         }
         trackBox.setOnClickListener { m.toggle(); Host.save(); style(); fillWareSide() }
@@ -1859,25 +1902,88 @@ class OverlayService : Service() {
         return card
     }
 
-    /** Everything that opens under a module: bind button, favourite, its settings, reset and the live status. */
+    /** Classic inline module settings, refined with clean grouping and gentle transitions. */
     private fun moduleDetails(m: Module, details: LinearLayout, statusView: TextView) {
-        details.addView(switchRow("Floating bind button", UiTheme.isBound(m.name)) { setBound(m, it) })
-        details.addView(switchRow("\u2605 Favorite", UiTheme.isFav(m.name)) { UiTheme.toggleFav(m.name) })
-        // on/off options and id/text boxes stay visible; sliders are folded under "Advanced"
+        val quick = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(10), dp(4), dp(10), dp(4))
+            background = rounded(UiTheme.withAlpha(0xFFFFFFFF.toInt(), 8), 10)
+        }
+        quick.addView(switchRow("Floating mobile button", UiTheme.isBound(m.name)) { setBound(m, it) })
+        quick.addView(switchRow("Favorite", UiTheme.isFav(m.name)) { UiTheme.toggleFav(m.name) })
+        details.addView(quick)
+
         val (basic, extra) = m.settings.partition { it is Setting.Bool || it is Setting.Text }
-        basic.forEach { details.addView(settingRow(it)) }
-        if (extra.isNotEmpty()) {
-            val adv = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; visibility = View.GONE }
-            extra.forEach { adv.addView(settingRow(it)) }
-            details.addView(label("Advanced \u25BE", 12f, accent).apply {
-                setPadding(0, dp(8), 0, 0)
-                setOnClickListener { adv.visibility = if (adv.visibility == View.GONE) View.VISIBLE else View.GONE }
+        if (basic.isNotEmpty()) {
+            details.addView(label("SETTINGS", 10f, accent).apply {
+                typeface = Typeface.DEFAULT_BOLD
+                letterSpacing = 0.10f
+                setPadding(0, dp(10), 0, dp(4))
             })
-            details.addView(adv)
+            basic.forEach { setting ->
+                val card = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(dp(10), dp(5), dp(10), dp(5))
+                    background = rounded(UiTheme.withAlpha(0xFFFFFFFF.toInt(), 7), 9)
+                    layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+                        .apply { bottomMargin = dp(4) }
+                }
+                card.addView(settingRow(setting))
+                details.addView(card)
+            }
+        }
+        if (extra.isNotEmpty()) {
+            val advanced = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                visibility = View.GONE
+                setPadding(dp(10), dp(5), dp(10), dp(7))
+                background = rounded(UiTheme.withAlpha(0xFFFFFFFF.toInt(), 7), 9)
+            }
+            extra.forEach { setting ->
+                val card = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(dp(8), dp(5), dp(8), dp(5))
+                    layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+                        .apply { bottomMargin = dp(4) }
+                }
+                card.addView(settingRow(setting))
+                advanced.addView(card)
+            }
+            val advancedHeader = LinearLayout(this).apply {
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(10), dp(9), dp(10), dp(9))
+                background = rounded(UiTheme.withAlpha(accent, 20), 9)
+                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+                    .apply { topMargin = dp(5) }
+            }
+            advancedHeader.addView(label("ADVANCED OPTIONS", 10f, accent).apply {
+                typeface = Typeface.DEFAULT_BOLD
+                letterSpacing = 0.08f
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            })
+            val arrow = label("\u2304", 17f, accent)
+            advancedHeader.addView(arrow)
+            advancedHeader.setOnClickListener {
+                val opening = advanced.visibility == View.GONE
+                if (opening) {
+                    advanced.visibility = View.VISIBLE
+                    advanced.alpha = 0f
+                    advanced.translationY = -dp(4).toFloat()
+                    advanced.animate().alpha(1f).translationY(0f).setDuration(180)
+                        .setInterpolator(DecelerateInterpolator()).start()
+                } else {
+                    advanced.animate().alpha(0f).translationY(-dp(3).toFloat()).setDuration(140)
+                        .withEndAction { advanced.visibility = View.GONE; advanced.alpha = 1f; advanced.translationY = 0f }.start()
+                }
+                arrow.animate().rotation(if (opening) 180f else 0f).setDuration(170).start()
+            }
+            details.addView(advancedHeader)
+            details.addView(advanced)
         }
         if (m.settings.isNotEmpty()) details.addView(smallButton("Reset settings") {
             m.resetSettings(); Host.save(); rebuildPanel()
         }.apply { (layoutParams as LinearLayout.LayoutParams).topMargin = dp(8) })
+        statusView.setPadding(0, dp(8), 0, 0)
         details.addView(statusView)
     }
 
