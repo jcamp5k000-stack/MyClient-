@@ -41,7 +41,7 @@ class HealthWarning : Module("HealthWarning", Category.PLAYER) {
                     lastWarn = now
                     context.sendToClient(SetTitlePacket().apply {
                         type = SetTitlePacket.Type.ACTIONBAR
-                        text = "\u00a7cLow health: ${hp.toInt()}"
+                        setText("\u00a7cLow health: ${hp.toInt()}")
                         fadeInTime = 0; stayTime = 40; fadeOutTime = 10
                         xuid = ""; platformOnlineId = ""
                     })
